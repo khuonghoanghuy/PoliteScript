@@ -29,6 +29,7 @@ print("\\n".join(output))
   `PleaseWhile`, `PleaseFor`, `PleaseSwitch`, `Case`, and
   `PleaseEnd`.
 - `PleaseBreak` and `PleaseContinue` inside loops.
+- Numeric variable bounds using `boundTo [minimum, maximum]`; the unused target-scope form is rejected.
 - `PleaseExecuteInt`, `PleaseExecuteFloat`, `PleaseExecuteString`, and corresponding `PleaseSafeExecute*` statements.
 - `PleaseGetModule` and `PleaseRunModule`, with sandboxed paths, caching, circular-import detection, and cross-module private-function enforcement.
 - `PleaseComment`, `PleaseTrace`, `PleaseThrow`, and `PleaseSleepMs`.
@@ -51,7 +52,7 @@ print("\\n".join(output))
 
 ## Compatibility boundary
 
-The AST interpreter is still opt-in while the compatibility matrix is completed. The repository acceptance suite currently executes every checked-in example on the AST runtime, including a sandboxed file I/O round trip. Remaining legacy-only behavior must either be ported or explicitly deprecated with migration notes before the default runtime changes.
+The AST interpreter is still opt-in while the compatibility matrix is completed. The repository acceptance suite currently executes every checked-in example on the AST runtime, including a sandboxed file I/O round trip. Legacy numeric range bounds are supported. The unused target-scope `boundTo` form and split conditional aliases (`Please If`, `Please Else`, `Please End`) are deprecated with parser diagnostics; use `boundTo [minimum, maximum]` and the standardized `PleaseIf` / `PleaseIfElse` / `PleaseElse` / `PleaseEnd` keywords.
 
 Use `python -m polite path/to/program.polite` for the AST interpreter.
 Use `python polite_runner.py path/to/program.polite` when a script relies on
