@@ -9,6 +9,8 @@
 - Added typed and safe execution statements to the AST interpreter.
 - Added `PleaseGetModule` and `PleaseRunModule` with sandboxed paths, caching, circular-import protection, and private-function enforcement.
 - Added `PleaseComment`, `PleaseTrace`, and `PleaseThrow` AST semantics.
+- Expanded AST acceptance tests to execute every repository example and verify the file I/O example round trip.
+- Kept the legacy compatibility matrix as a separate gate before changing the default runtime.
 
 ### Migration focus
 - Complete AST runtime compatibility, typed execution, module loading, comments/tracing, throw semantics, and acceptance coverage.
