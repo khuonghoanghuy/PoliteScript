@@ -30,8 +30,8 @@ class CLIMigrationTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             script = Path(folder) / "legacy.polite"
             script.write_text(
-                'Please If Yes then:\\n'
-                'PleasePrint "Legacy fallback"\\n'
+                'Please If Yes then:\n'
+                'PleasePrint "Legacy fallback"\n'
                 'Please End',
                 encoding="utf-8",
             )
