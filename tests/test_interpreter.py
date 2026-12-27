@@ -212,6 +212,25 @@ class ASTInterpreterTests(unittest.TestCase):
         with self.assertRaises(PolitenessAccessError):
             context.get_public_function("Internal")
 
+    def test_typed_and_safe_execution(self):
+        source = (
+            'PleaseExecuteInt "42" into parsed\\n'
+            'PleaseSafeExecuteInt "not-a-number" into safe_value\\n'
+            'PleasePrint parsed\\n'
+            'PleasePrint IsSafe(safe_value)\\n'
+            'PleasePrint SafeError(safe_value)'
+        )
+        self.assertEqual(run_ast(source), ["42", "False", "Cannot coerce to Int: 'not-a-number'"])
+
+    def test_comment_trace_and_quiet_mode(self):
+        source = 'PleaseComment hello from AST\\nPleaseTrace checkpoint'
+        self.assertEqual(run_ast(source), ["[INFO] hello from AST", "[TRACE] checkpoint"])
+        self.assertEqual(run_ast(source, RuntimeContext(quiet=True)), ["[TRACE] checkpoint"])
+
+    def test_throw_semantics(self):
+        with self.assertRaisesRegex(RuntimeError, r"\\[RuntimeError\\] stop now"):
+            run_ast('PleaseThrow "stop now"')
+
     def test_return_outside_function_is_rejected(self):
         with self.assertRaisesRegex(RuntimeError, "inside a function"):
             run_ast("PleaseReturn 1")
