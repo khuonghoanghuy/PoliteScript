@@ -59,6 +59,23 @@ cd PoliteScript
 python --version</code></pre><p class="muted small">Use Python 3.10+. CI currently verifies Python 3.10, 3.11, and 3.12. No <code>pip install</code> step is required.</p></article>
         <div class="two-column">
           <article class="panel">
+        <p class="muted">Install Python, clone the repository, then run a <code>.polite</code> file with the AST interpreter.</p>
+        <div class="two-column">
+          <article class="panel">
+            <h3>Requirements</h3>
+            <p class="muted">PoliteScript requires Python <strong>3.10 or newer</strong>. The CI test matrix currently verifies Python 3.10, 3.11, and 3.12.</p>
+            <pre><code>python --version</code></pre>
+          </article>
+          <article class="panel">
+            <h3>Get the source</h3>
+            <pre><code>git clone https://github.com/khuonghoanghuy/PoliteScript.git
+cd PoliteScript</code></pre>
+            <p class="muted small">No third-party packages are required for the current test and interpreter workflow.</p>
+          </article>
+        </div>
+        <div class="note"><strong>Run your first program:</strong> use <code>python -m polite path/to/program.polite</code>. For example, run the control-flow sample below.</div>
+        <div class="two-column">
+          <article class="panel">
             <h3>AST interpreter</h3><p class="muted small">The primary lexer → parser → AST execution path.</p>
             <pre><code>python -m polite examples/03_control_flow/control_flow.polite</code></pre>
             <span class="tag green">Current development path</span>
@@ -111,6 +128,10 @@ python --version</code></pre><p class="muted small">Use Python 3.10+. CI current
           <div><span class="runtime-icon">03</span><div><h3>Modules and advanced statements</h3><p class="muted">The AST runtime supports sandboxed module loading, typed and safe execution, private module boundaries, tracing, throw semantics, range bounds, and source-aware diagnostics.</p></div><span class="tag green">Available</span></div>
         </div>
         <div class="note">Performance has not yet been established against representative legacy workloads. Benchmarking and profiling remain on the project roadmap.</div>
+          <div><span class="runtime-icon">02</span><div><h3>Legacy runtime</h3><p class="muted">Remains available as an explicit compatibility fallback for legacy-only syntax.</p></div><span class="tag">Available</span></div>
+          <div><span class="runtime-icon">03</span><div><h3>Modules and advanced statements</h3><p class="muted">AST module loading, typed and safe execution, private module access, source-aware diagnostics, and the supported control-flow features are available.</p></div><span class="tag amber">In progress</span></div>
+        </div>
+        <div class="note">No AST runtime speed advantage is claimed. Comparative performance should be measured with representative benchmarks.</div>
       </section>
 
       <section class="section" id="examples">

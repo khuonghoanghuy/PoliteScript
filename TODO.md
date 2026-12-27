@@ -64,6 +64,8 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Add syntax and builtin API references.
 - [x] Document installation and supported Python versions.
 - [x] Add CI for tests and syntax checks.
+- [x] Document installation and supported Python versions (Python 3.10+; CI-tested on 3.10, 3.11, and 3.12).
+- [x] Add CI for tests and syntax checks (GitHub Actions matrix, compileall, and unittest).
 - [ ] Add contribution guide.
 - [ ] Define versioning and compatibility policy.
 - [ ] Review expression evaluation, filesystem access, and module loading for security.

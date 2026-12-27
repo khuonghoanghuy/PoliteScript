@@ -1,10 +1,11 @@
-name: PoliteScript tests
+name: PoliteScript tests and syntax checks
 
 on:
   push:
     branches: [main, "release/**"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
