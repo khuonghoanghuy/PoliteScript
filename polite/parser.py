@@ -6,10 +6,12 @@ from .lexer import Token, tokenize
 
 
 class ParserError(SyntaxError):
-    def __init__(self, message: str, token: Token):
-        super().__init__(f"{message} at line {token.line}, column {token.column}")
+    def __init__(self, message: str, token: Token, filename: str = None):
+        location = f"{filename}:" if filename else ""
+        super().__init__(f"{location}{token.line}:{token.column}: {message}")
         self.line = token.line
         self.column = token.column
+        self.filename = filename
 
 
 class Parser:
@@ -28,8 +30,9 @@ class Parser:
         "ShoulDDynamic": "Dynamic",
     }
 
-    def __init__(self, tokens: Sequence[Token]):
+    def __init__(self, tokens: Sequence[Token], filename: str = None):
         self.tokens = tokens
+        self.filename = filename
         self.index = 0
 
     @property
@@ -53,7 +56,7 @@ class Parser:
 
     def _expect(self, value: str) -> Token:
         if not self._check(value):
-            raise ParserError(f"Expected {value!r}, got {self.current.value!r}", self.current)
+            raise ParserError(f"Expected {value!r}, got {self.current.value!r}", self.current, self.filename)
         return self._advance()
 
     def _skip_newlines(self) -> None:
@@ -65,15 +68,22 @@ class Parser:
         self._expect("")
         return ast.Program(tuple(statements))
 
+    def _span(self, start: Token, end: Token) -> ast.SourceSpan:
+        return ast.SourceSpan(self.filename, start.line, start.column, end.end_line or end.line, end.end_column or end.column)
+
     def _block(self, stop_words: Sequence[str]) -> List[object]:
         statements = []
         self._skip_newlines()
         while self.current.kind != "EOF" and self.current.value not in stop_words:
-            statements.append(self._statement())
+            start = self.current
+            statement = self._statement()
+            end = self.tokens[max(0, self.index - 1)]
+            statement.span = self._span(start, end)
+            statements.append(statement)
             if self.current.kind == "NEWLINE":
                 self._skip_newlines()
             elif self.current.kind != "EOF" and self.current.value not in stop_words:
-                raise ParserError("Expected a new line", self.current)
+                raise ParserError("Expected a new line", self.current, self.filename)
         return statements
 
     def _header_end(self) -> None:
@@ -84,6 +94,8 @@ class Parser:
     def _statement(self):
         is_private = self._match("PleasePrivate")
         word = self.current.value
+        if word == "Please" and self.index + 1 < len(self.tokens) and self.tokens[self.index + 1].value in ("If", "Else", "End"):
+            raise ParserError("Legacy split conditional syntax is deprecated; use PleaseIf, PleaseIfElse, PleaseElse, and PleaseEnd", self.current, self.filename)
 
         if word == "PleaseCreateFunction":
             self._advance()
@@ -115,11 +127,42 @@ class Parser:
             name = self._expect_ident()
             self._expect("=")
             value = self._expression()
+            bound = self._bound_clause()
             if is_private and word != "PleaseLet":
-                raise ParserError("PleasePrivate can only prefix PleaseLet or PleaseCreateFunction", self.current)
-            return ast.Let(name, value, is_private) if word == "PleaseLet" else ast.SetVar(name, value)
+                raise ParserError("PleasePrivate can only prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
+            return ast.Let(name, value, is_private, bound) if word == "PleaseLet" else ast.SetVar(name, value, bound)
         if is_private:
-            raise ParserError("PleasePrivate must prefix PleaseLet or PleaseCreateFunction", self.current)
+            raise ParserError("PleasePrivate must prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
+        if word == "PleaseGetModule":
+            self._advance()
+            path = self._expect_string()
+            self._expect("as")
+            return ast.ModuleImport(path, self._expect_ident())
+        if word in ("PleaseExecuteInt", "PleaseExecuteFloat", "PleaseExecuteString"):
+            kind = word[len("PleaseExecute"):]
+            self._advance()
+            value = self._expression()
+            self._expect("into")
+            return ast.TypedExecute(kind, value, self._expect_ident())
+        if word in ("PleaseSafeExecuteInt", "PleaseSafeExecuteFloat", "PleaseSafeExecuteString", "PleaseSafeExecuteDynamic"):
+            kind = word[len("PleaseSafeExecute"):]
+            self._advance()
+            value = self._expression()
+            self._expect("into")
+            return ast.SafeExecute(kind, value, self._expect_ident())
+        if word in ("PleaseComment", "PleaseTrace"):
+            self._advance()
+            parts = []
+            while self.current.kind not in ("NEWLINE", "EOF"):
+                parts.append(self._advance())
+            message = parts[0].value if len(parts) == 1 and parts[0].kind == "STRING" else " ".join(part.value for part in parts)
+            return ast.Comment(message) if word == "PleaseComment" else ast.Trace(message)
+        if word == "PleaseSleepMs":
+            self._advance()
+            return ast.Sleep(self._expression())
+        if word == "PleaseThrow":
+            self._advance()
+            return ast.Throw(self._expression())
         if word == "PleasePrint":
             self._advance()
             return ast.Print(self._expression())
@@ -191,16 +234,51 @@ class Parser:
                 otherwise = tuple(self._block(("PleaseEnd",)))
             self._expect("PleaseEnd")
             if not cases:
-                raise ParserError("PleaseSwitch requires at least one Case", self.current)
+                raise ParserError("PleaseSwitch requires at least one Case", self.current, self.filename)
             return ast.Switch(value, tuple(cases), otherwise)
-        raise ParserError(f"Unknown statement {word!r}", self.current)
+        raise ParserError(f"Unknown statement {word!r}", self.current, self.filename)
+
+    def _bound_endpoint(self):
+        negative = self._match("-")
+        token = self.current
+        if token.kind == "IDENT" and token.value.lower() in ("none", "inf"):
+            self._advance()
+            return None
+        if token.kind not in ("INT", "FLOAT"):
+            raise ParserError("Range bounds must be numeric or None/inf", token, self.filename)
+        self._advance()
+        value = float(token.value)
+        return -value if negative else value
+
+    def _bound_clause(self):
+        if not self._match("boundTo"):
+            return None
+        if not self._match("["):
+            raise ParserError("AST supports range bounds only: use boundTo [minimum, maximum]; target-scope bounds are deprecated", self.current, self.filename)
+        minimum = self._bound_endpoint()
+        self._expect(",")
+        maximum = self._bound_endpoint()
+        self._expect("]")
+        return ast.BoundRange(minimum, maximum)
+
+    def _expect_string(self) -> str:
+        if self.current.kind != "STRING":
+            raise ParserError("Expected a quoted module path", self.current, self.filename)
+        return self._advance().value
 
     def _expect_ident(self) -> str:
         if self.current.kind != "IDENT":
-            raise ParserError("Expected an identifier", self.current)
+            raise ParserError("Expected an identifier", self.current, self.filename)
         return self._advance().value
 
     def _expression(self, min_precedence: int = 0):
+        start = self.current
+        node = self._parse_expression(min_precedence)
+        end = self.tokens[max(0, self.index - 1)]
+        node.span = self._span(start, end)
+        return node
+
+    def _parse_expression(self, min_precedence: int = 0):
         token = self._advance()
         if token.kind == "INT":
             left = ast.Literal(int(token.value))
@@ -221,8 +299,9 @@ class Parser:
             left = self._expression()
             self._expect(")")
         else:
-            raise ParserError("Expected an expression", token)
+            raise ParserError("Expected an expression", token, self.filename)
 
+        left.span = self._span(token, token)
         while True:
             if self._match("("):
                 args = []
@@ -241,8 +320,13 @@ class Parser:
             self._advance()
             right = self._expression(precedence + 1)
             left = ast.Binary(left, op, right)
+            left.span = self._span(token, self.tokens[max(0, self.index - 1)])
         return left
 
 
-def parse(source: str) -> ast.Program:
-    return Parser(tokenize(source)).parse()
+def parse(source: str, filename: str = None) -> ast.Program:
+    parser = Parser(tokenize(source, filename=filename), filename=filename)
+    program = parser.parse()
+    if parser.tokens:
+        program.span = parser._span(parser.tokens[0], parser.tokens[-2] if len(parser.tokens) > 1 else parser.tokens[0])
+    return program

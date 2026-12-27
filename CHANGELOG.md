@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.0.6-dev
+
+### Added
+- Added source-span metadata to AST nodes, including filename, start position, and end position.
+- Added filename/line/column annotations to AST runtime errors.
+- Added filename-aware lexer/parser diagnostics with consistent fail-fast behavior.
+- Passed script filenames through the AST CLI into frontend diagnostics.
+- Added typed and safe execution statements to the AST interpreter.
+- Added `PleaseGetModule` and `PleaseRunModule` with sandboxed paths, caching, circular-import protection, and private-function enforcement.
+- Added `PleaseComment`, `PleaseTrace`, `PleaseThrow`, and `PleaseSleepMs` AST semantics.
+- Expanded AST acceptance tests to execute every repository example and verify the file I/O example round trip.
+- Added differential tests against the legacy runtime for implemented legacy constructs; both runtime paths agree across the compatibility fixtures.
+- Added numeric range bounds with `boundTo [minimum, maximum]` and explicit diagnostics for deprecated target-scope bounds and split conditional aliases.
+- Switched the default `polite_runner.py` CLI to AST after the acceptance matrix passed; the legacy runtime remains available with `--legacy`.
+- Kept the legacy compatibility matrix as a separate gate before changing the default runtime.
+
+### Migration focus
+- Retain the legacy runtime as an explicit fallback while monitoring compatibility and collecting representative performance measurements.
+
 ## v0.0.5-dev
 
 ### Added

@@ -1,13 +1,14 @@
 """Tree-walking interpreter for the PoliteLang AST."""
 from dataclasses import dataclass, field
 from pathlib import Path
+import time
 from typing import Any, Callable, Dict, List, Optional
 
 from api import load_all_apis
 from api.politeErrors import (
-    BreakSignal, ContinueSignal, PolitenessAccessError, ReturnSignal,
+    BreakSignal, ContinueSignal, PolitenessAccessError, PolitenessThrowError, ReturnSignal, ThrowSignal,
 )
-from api.politeTypes import TypeSpec
+from api.politeTypes import BoundRule, TypeSpec, execute_typed, safe_execute
 from . import ast_nodes as ast
 from .parser import parse
 
@@ -19,6 +20,12 @@ class Permissions:
 
 
 @dataclass
+class ASTModule:
+    path: Path
+    context: Any
+
+
+@dataclass
 class RuntimeContext:
     out: List[str] = field(default_factory=list)
     quiet: bool = False
@@ -27,6 +34,10 @@ class RuntimeContext:
     builtins: Dict[str, Callable[..., Any]] = field(default_factory=dict)
     functions: Dict[str, ast.FunctionDef] = field(default_factory=dict)
     private_variables: set = field(default_factory=set)
+    scope_bounds: List[Dict[str, BoundRule]] = field(default_factory=lambda: [{}])
+    modules: Dict[str, Any] = field(default_factory=dict)
+    module_cache: Dict[Path, Any] = field(default_factory=dict)
+    loading_modules: set = field(default_factory=set)
 
     def __post_init__(self) -> None:
         load_all_apis(self)
@@ -37,7 +48,12 @@ class RuntimeContext:
                 return scope[name]
         raise NameError("Undefined variable: " + name)
 
-    def define(self, name: str, value: Any, is_private: bool = False) -> None:
+    def define(self, name: str, value: Any, is_private: bool = False, bound=None) -> None:
+        if bound is not None:
+            self.scope_bounds[-1][name] = BoundRule(min_val=bound.minimum, max_val=bound.maximum)
+        rule = self.scope_bounds[-1].get(name)
+        if rule is not None:
+            value = rule.apply(value, name)
         self.scopes[-1][name] = value
         if len(self.scopes) == 1:
             if is_private:
@@ -45,9 +61,17 @@ class RuntimeContext:
             else:
                 self.private_variables.discard(name)
 
-    def assign(self, name: str, value: Any) -> None:
-        for scope in reversed(self.scopes):
+    def assign(self, name: str, value: Any, bound=None) -> None:
+        for index in range(len(self.scopes) - 1, -1, -1):
+            scope = self.scopes[index]
             if name in scope:
+                if bound is not None:
+                    self.scope_bounds[index][name] = BoundRule(
+                        min_val=bound.minimum, max_val=bound.maximum
+                    )
+                rule = self.scope_bounds[index].get(name)
+                if rule is not None:
+                    value = rule.apply(value, name)
                 scope[name] = value
                 return
         raise NameError("Cannot PleaseSet undefined variable: " + name)
@@ -86,24 +110,72 @@ class Interpreter:
             self._execute_block(program.statements)
         except ReturnSignal:
             raise RuntimeError("PleaseReturn can only be used inside a function") from None
+        except ThrowSignal as signal:
+            raise signal.error from None
         except (BreakSignal, ContinueSignal) as signal:
             raise RuntimeError(f"{type(signal).__name__} can only be used inside a loop") from None
         return self.context.out
 
+    def _attach_source_location(self, error: Exception, statement) -> None:
+        span = getattr(statement, "span", None)
+        if span is None or span.filename is None or getattr(error, "source_location", None):
+            return
+        location = f"{span.filename}:{span.start_line}:{span.start_column}"
+        error.filename = span.filename
+        error.line = span.start_line
+        error.column = span.start_column
+        error.source_location = location
+        error.args = (f"{location}: {error}",)
+
     def _execute_block(self, statements) -> None:
         for statement in statements:
-            self._execute(statement)
+            try:
+                self._execute(statement)
+            except (ReturnSignal, BreakSignal, ContinueSignal):
+                raise
+            except ThrowSignal as signal:
+                self._attach_source_location(signal.error, statement)
+                raise
+            except Exception as error:
+                self._attach_source_location(error, statement)
+                raise
 
     def _execute(self, node) -> None:
         ctx = self.context
-        if isinstance(node, ast.FunctionDef):
+        if isinstance(node, ast.ModuleImport):
+            self._load_module(node)
+        elif isinstance(node, ast.FunctionDef):
             ctx.functions[node.name] = node
         elif isinstance(node, ast.Let):
-            ctx.define(node.name, self._evaluate(node.value), node.is_private)
+            ctx.define(node.name, self._evaluate(node.value), node.is_private, node.bound)
         elif isinstance(node, ast.SetVar):
-            ctx.assign(node.name, self._evaluate(node.value))
+            ctx.assign(node.name, self._evaluate(node.value), node.bound)
         elif isinstance(node, ast.Print):
             ctx.out.append(str(self._evaluate(node.value)))
+        elif isinstance(node, ast.TypedExecute):
+            raw = self._evaluate(node.value)
+            value = execute_typed("", node.kind, lambda _expr: raw)
+            try:
+                ctx.assign(node.target, value)
+            except NameError:
+                ctx.define(node.target, value)
+        elif isinstance(node, ast.SafeExecute):
+            raw = self._evaluate(node.value)
+            value = safe_execute(node.kind, "", lambda _expr: raw)
+            try:
+                ctx.assign(node.target, value)
+            except NameError:
+                ctx.define(node.target, value)
+        elif isinstance(node, ast.Comment):
+            if not ctx.quiet:
+                ctx.out.append(f"[INFO] {node.message}")
+        elif isinstance(node, ast.Trace):
+            ctx.out.append(f"[TRACE] {node.message}")
+        elif isinstance(node, ast.Throw):
+            raise ThrowSignal(PolitenessThrowError(str(self._evaluate(node.value))))
+        elif isinstance(node, ast.Sleep):
+            milliseconds = self._evaluate(node.milliseconds)
+            time.sleep(max(0, int(milliseconds)) / 1000.0)
         elif isinstance(node, ast.Return):
             raise ReturnSignal(self._evaluate(node.value) if node.value is not None else None)
         elif isinstance(node, ast.Break):
@@ -155,6 +227,42 @@ class Interpreter:
         else:
             raise TypeError("Unsupported AST statement: " + type(node).__name__)
 
+    def _load_module(self, node: ast.ModuleImport) -> None:
+        ctx = self.context
+        root = ctx.permissions.sandbox_root.resolve()
+        target = (root / node.path).resolve()
+        if target != root and root not in target.parents:
+            raise PermissionError(f"Module path escapes sandbox: {node.path}")
+        if target in ctx.loading_modules:
+            raise ImportError(f"Circular module import detected: {target}")
+        module = ctx.module_cache.get(target)
+        if module is None:
+            if not target.is_file():
+                raise FileNotFoundError(f"Module not found: {target}")
+            ctx.loading_modules.add(target)
+            try:
+                module_context = RuntimeContext(
+                    out=ctx.out,
+                    quiet=ctx.quiet,
+                    permissions=Permissions(
+                        allow_fs=ctx.permissions.allow_fs,
+                        sandbox_root=target.parent,
+                    ),
+                    module_cache=ctx.module_cache,
+                    loading_modules=ctx.loading_modules,
+                )
+                source = target.read_text(encoding="utf-8")
+                Interpreter(
+                    module_context,
+                    max_loop_iterations=self.max_loop_iterations,
+                    max_call_depth=self.max_call_depth,
+                ).run(parse(source, filename=str(target)))
+                module = ASTModule(target, module_context)
+                ctx.module_cache[target] = module
+            finally:
+                ctx.loading_modules.remove(target)
+        ctx.modules[node.alias] = module
+
     def _call_user_function(self, function: ast.FunctionDef, args: List[Any]) -> Any:
         if len(args) != len(function.parameters):
             raise TypeError(
@@ -169,6 +277,7 @@ class Interpreter:
 
         self._call_depth += 1
         self.context.scopes.append(local_scope)
+        self.context.scope_bounds.append({})
         try:
             try:
                 self._execute_block(function.body)
@@ -181,6 +290,7 @@ class Interpreter:
             return None
         finally:
             self.context.scopes.pop()
+            self.context.scope_bounds.pop()
             self._call_depth -= 1
 
     def _evaluate(self, node) -> Any:
@@ -245,6 +355,28 @@ class Interpreter:
             if not isinstance(node.callee, ast.Name):
                 raise TypeError("Only named functions can be called")
             name = node.callee.identifier
+            if name == "PleaseRunModule":
+                if len(node.arguments) < 2 or not isinstance(node.arguments[0], ast.Name):
+                    raise TypeError("PleaseRunModule expects a module alias and function name")
+                alias = node.arguments[0].identifier
+                function_node = node.arguments[1]
+                if not isinstance(function_node, ast.Literal) or not isinstance(function_node.value, str):
+                    raise TypeError("PleaseRunModule function name must be a string")
+                module = self.context.modules.get(alias)
+                if module is None:
+                    raise NameError(f"Unknown module alias: {alias}")
+                function = module.context.functions.get(function_node.value)
+                if function is None:
+                    raise NameError(f"Function '{function_node.value}' not found in module '{alias}'")
+                if function.is_private:
+                    raise PolitenessAccessError(f"Cannot call private function '{function_node.value}' of module '{alias}'")
+                args = [self._evaluate(arg) for arg in node.arguments[2:]]
+                module_interpreter = Interpreter(
+                    module.context,
+                    max_loop_iterations=self.max_loop_iterations,
+                    max_call_depth=self.max_call_depth,
+                )
+                return module_interpreter._call_user_function(function, args)
             args = [self._evaluate(arg) for arg in node.arguments]
             builtin = self.context.builtins.get(name)
             if builtin is not None:
@@ -262,10 +394,10 @@ class Interpreter:
 
 def run_ast(source: str, context: Optional[RuntimeContext] = None,
             max_loop_iterations: int = 100_000,
-            max_call_depth: int = 256) -> List[str]:
+            max_call_depth: int = 256, filename: Optional[str] = None) -> List[str]:
     """Parse and execute source using the AST interpreter."""
     return Interpreter(
         context,
         max_loop_iterations=max_loop_iterations,
         max_call_depth=max_call_depth,
-    ).run(parse(source))
+    ).run(parse(source, filename=filename))

@@ -84,6 +84,28 @@ class ParserTests(unittest.TestCase):
         with self.assertRaises(ParserError):
             parse("PleaseLet = 3")
 
+    def test_legacy_split_conditionals_are_rejected_with_migration_hint(self):
+        with self.assertRaisesRegex(ParserError, "Legacy split conditional syntax is deprecated"):
+            parse("Please If Yes then:\nPlease End")
+
+    def test_target_scope_bound_clause_is_rejected(self):
+        with self.assertRaisesRegex(ParserError, "target-scope bounds are deprecated"):
+            parse("PleaseLet value = 1 boundTo other")
+
+    def test_parser_diagnostic_includes_filename(self):
+        with self.assertRaises(ParserError) as caught:
+            parse("PleaseLet = 3", filename="broken.polite")
+        self.assertIn("broken.polite:1:11", str(caught.exception))
+        self.assertEqual(caught.exception.filename, "broken.polite")
+
+    def test_ast_nodes_include_source_spans(self):
+        program = parse("PleaseLet total = 1 + 2\nPleasePrint total", filename="sample.polite")
+        declaration = program.statements[0]
+        self.assertEqual(declaration.span.filename, "sample.polite")
+        self.assertEqual((declaration.span.start_line, declaration.span.start_column), (1, 1))
+        self.assertEqual(declaration.value.span.start_line, 1)
+        self.assertEqual(program.statements[1].span.start_line, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

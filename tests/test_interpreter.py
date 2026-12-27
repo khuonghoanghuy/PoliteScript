@@ -1,7 +1,9 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from api.politeErrors import PolitenessAccessError, PolitenessTypeError
-from polite.interpreter import Interpreter, RuntimeContext, run_ast
+from polite.interpreter import Interpreter, Permissions, RuntimeContext, run_ast
 from polite import parse
 from polite.parser import ParserError
 
@@ -211,6 +213,91 @@ class ASTInterpreterTests(unittest.TestCase):
         self.assertEqual(context.out, ["7"])
         with self.assertRaises(PolitenessAccessError):
             context.get_public_function("Internal")
+
+    def test_typed_and_safe_execution(self):
+        source = (
+            'PleaseExecuteInt "42" into parsed\n'
+            'PleaseSafeExecuteInt "not-a-number" into safe_value\n'
+            'PleasePrint parsed\n'
+            'PleasePrint IsSafe(safe_value)\n'
+            'PleasePrint SafeError(safe_value)'
+        )
+        self.assertEqual(run_ast(source), ["42", "False", "Cannot coerce to Int: 'not-a-number'"])
+
+    def test_comment_trace_and_quiet_mode(self):
+        source = 'PleaseComment hello from AST\nPleaseTrace checkpoint'
+        self.assertEqual(run_ast(source), ["[INFO] hello from AST", "[TRACE] checkpoint"])
+        self.assertEqual(run_ast(source, RuntimeContext(quiet=True)), ["[TRACE] checkpoint"])
+
+    def test_ast_module_public_function_and_private_enforcement(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "helper.polite").write_text(
+                "PleaseCreateFunction Add(ShouldInt(a), ShouldInt(b)):\n"
+                "PleaseReturn a + b\n"
+                "PleaseEnd\n"
+                "PleasePrivate PleaseCreateFunction Hidden():\n"
+                "PleaseReturn 99\n"
+                "PleaseEnd",
+                encoding="utf-8",
+            )
+            context = RuntimeContext(permissions=Permissions(sandbox_root=root))
+            self.assertEqual(run_ast(
+                'PleaseGetModule "helper.polite" as Helper\n'
+                'PleasePrint PleaseRunModule(Helper, "Add", 20, 22)',
+                context=context,
+            ), ["42"])
+            with self.assertRaises(PolitenessAccessError):
+                run_ast('PleasePrint PleaseRunModule(Helper, "Hidden")', context=context)
+            run_ast('PleaseGetModule "helper.polite" as Alias', context=context)
+            self.assertIs(context.modules["Helper"], context.modules["Alias"])
+
+    def test_ast_module_sandbox_and_circular_import_guards(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "a.polite").write_text('PleaseGetModule "b.polite" as B', encoding="utf-8")
+            (root / "b.polite").write_text('PleaseGetModule "a.polite" as A', encoding="utf-8")
+            context = RuntimeContext(permissions=Permissions(sandbox_root=root))
+            with self.assertRaisesRegex(ImportError, "Circular module"):
+                run_ast('PleaseGetModule "a.polite" as A', context=context)
+            with self.assertRaisesRegex(PermissionError, "escapes sandbox"):
+                run_ast('PleaseGetModule "../outside.polite" as Outside', context=context)
+
+    def test_runtime_errors_include_filename_and_statement_span(self):
+        with self.assertRaises(NameError) as caught:
+            run_ast("PleasePrint missing_value", filename="runtime_error.polite")
+        self.assertIn("runtime_error.polite:1:1", str(caught.exception))
+        self.assertEqual(caught.exception.filename, "runtime_error.polite")
+        self.assertEqual(caught.exception.line, 1)
+
+    def test_bound_to_range_clamps_declarations_and_assignments(self):
+        source = (
+            "PleaseLet score = 150 boundTo [0, 100]\n"
+            "PleasePrint score\n"
+            "PleaseSet score = -10\n"
+            "PleasePrint score"
+        )
+        self.assertEqual(run_ast(source), ["100.0", "0.0"])
+
+    def test_bound_rules_are_isolated_between_function_scopes(self):
+        source = (
+            "PleaseLet value = 5 boundTo [0, 10]\n"
+            "PleaseCreateFunction LocalValue():\n"
+            "PleaseLet value = 50 boundTo [0, 100]\n"
+            "PleaseReturn value\n"
+            "PleaseEnd\n"
+            "PleasePrint LocalValue()\n"
+            "PleaseSet value = 20\n"
+            "PleasePrint value"
+        )
+        self.assertEqual(run_ast(source), ["50", "10.0"])
+
+    def test_sleep_statement_accepts_zero_milliseconds(self):
+        self.assertEqual(run_ast("PleaseSleepMs 0\nPleasePrint \"awake\""), ["awake"])
+
+    def test_throw_semantics(self):
+        with self.assertRaisesRegex(RuntimeError, r"\[RuntimeError\] stop now"):
+            run_ast('PleaseThrow "stop now"')
 
     def test_return_outside_function_is_rejected(self):
         with self.assertRaisesRegex(RuntimeError, "inside a function"):

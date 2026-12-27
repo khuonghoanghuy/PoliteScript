@@ -1,7 +1,6 @@
 # PoliteScript frontend and AST interpreter
 
-The `polite` package exposes a lexer, parser, AST node model, and an
-experimental AST tree-walking interpreter.
+The `polite` package exposes the PoliteScript lexer, parser, AST node model, and AST tree-walking interpreter.
 
 ## Execute a script
 
@@ -30,6 +29,11 @@ print("\\n".join(output))
   `PleaseWhile`, `PleaseFor`, `PleaseSwitch`, `Case`, and
   `PleaseEnd`.
 - `PleaseBreak` and `PleaseContinue` inside loops.
+- Numeric variable bounds using `boundTo [minimum, maximum]`; the unused target-scope form is rejected.
+- `PleaseExecuteInt`, `PleaseExecuteFloat`, `PleaseExecuteString`, and corresponding `PleaseSafeExecute*` statements.
+- `PleaseGetModule` and `PleaseRunModule`, with sandboxed paths, caching, circular-import detection, and cross-module private-function enforcement.
+- `PleaseComment`, `PleaseTrace`, `PleaseThrow`, and `PleaseSleepMs`.
+- Source spans on AST nodes, filename-aware lexer/parser diagnostics, and filename/line/column annotations on runtime errors.
 - `PleaseIf`, `PleaseIfElse`, `PleaseElse`, and `PleaseEnd` use the standardized conditional syntax.
 - Arithmetic, comparisons, logical `And` / `Or` / `Not`, and named builtin calls.
 - Boolean operators require `Yes` / `No` values. `Not` binds more tightly than `And`, and `And` more tightly than `Or`; parentheses can group expressions. `And` and `Or` short-circuit.
@@ -48,11 +52,7 @@ print("\\n".join(output))
 
 ## Compatibility boundary
 
-The AST interpreter is opt-in and is not yet a drop-in replacement for the
-legacy runner. In particular, AST module loading is not implemented, so
-cross-module enforcement of `PleasePrivate` is not available yet. Typed
-execution statements, module loading, comments/tracing, throw semantics,
-several other legacy features still need AST support.
+The AST interpreter is now the default CLI runtime. The repository acceptance suite executes every checked-in example and differentially checks the supported legacy constructs. The legacy runtime remains available with `python polite_runner.py --legacy ...`. Numeric range bounds use `boundTo [minimum, maximum]`; the unused target-scope form and split conditional aliases (`Please If`, `Please Else`, `Please End`) are deprecated with parser diagnostics. Use the standardized `PleaseIf` / `PleaseIfElse` / `PleaseElse` / `PleaseEnd` keywords.
 
 Use `python -m polite path/to/program.polite` for the AST interpreter.
 Use `python polite_runner.py path/to/program.polite` when a script relies on
@@ -60,5 +60,4 @@ legacy-only syntax. File access is disabled by default; pass `--allow-fs`
 only when the script needs sandboxed file access.
 
 The AST engine is not claimed to be faster than the legacy runtime. Compare
-representative workloads and profile game-like scripts before making
-performance decisions.
+representative workloads and profile representative workloads before making performance decisions.
