@@ -32,7 +32,7 @@ print("\\n".join(output))
 - `PleaseExecuteInt`, `PleaseExecuteFloat`, `PleaseExecuteString`, and corresponding `PleaseSafeExecute*` statements.
 - `PleaseGetModule` and `PleaseRunModule`, with sandboxed paths, caching, circular-import detection, and cross-module private-function enforcement.
 - `PleaseComment`, `PleaseTrace`, `PleaseThrow`, and `PleaseSleepMs`.
-- Source spans on AST nodes and filename-aware lexer/parser diagnostics.
+- Source spans on AST nodes, filename-aware lexer/parser diagnostics, and filename/line/column annotations on runtime errors.
 - `PleaseIf`, `PleaseIfElse`, `PleaseElse`, and `PleaseEnd` use the standardized conditional syntax.
 - Arithmetic, comparisons, logical `And` / `Or` / `Not`, and named builtin calls.
 - Boolean operators require `Yes` / `No` values. `Not` binds more tightly than `And`, and `And` more tightly than `Or`; parentheses can group expressions. `And` and `Or` short-circuit.
