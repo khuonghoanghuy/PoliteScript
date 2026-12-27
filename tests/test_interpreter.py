@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from api.politeErrors import PolitenessAccessError, PolitenessTypeError
-from polite.interpreter import Interpreter, RuntimeContext, run_ast
+from polite.interpreter import Interpreter, Permissions, RuntimeContext, run_ast
 from polite import parse
 from polite.parser import ParserError
 
@@ -241,7 +241,7 @@ class ASTInterpreterTests(unittest.TestCase):
                 "PleaseEnd",
                 encoding="utf-8",
             )
-            context = RuntimeContext(permissions=__import__("polite.interpreter", fromlist=["Permissions"]).Permissions(sandbox_root=root))
+            context = RuntimeContext(permissions=Permissions(sandbox_root=root))
             self.assertEqual(run_ast(
                 'PleaseGetModule "helper.polite" as Helper\\n'
                 'PleasePrint PleaseRunModule(Helper, "Add", 20, 22)',
@@ -255,7 +255,6 @@ class ASTInterpreterTests(unittest.TestCase):
             root = Path(folder)
             (root / "a.polite").write_text('PleaseGetModule "b.polite" as B', encoding="utf-8")
             (root / "b.polite").write_text('PleaseGetModule "a.polite" as A', encoding="utf-8")
-            from polite.interpreter import Permissions
             context = RuntimeContext(permissions=Permissions(sandbox_root=root))
             with self.assertRaisesRegex(ImportError, "Circular module"):
                 run_ast('PleaseGetModule "a.polite" as A', context=context)
