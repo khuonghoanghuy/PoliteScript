@@ -53,6 +53,12 @@
 
       <section class="section" id="getting-started">
         <div class="section-heading"><div><div class="eyebrow">START HERE</div><h2>Getting started</h2></div><span class="section-index">01</span></div>
+        <p class="muted">PoliteScript requires Python 3.10 or newer. The core interpreter has no third-party package dependencies; clone the repository and run a <code>.polite</code> file.</p>
+        <article class="panel"><h3>Install from source</h3><pre><code>git clone https://github.com/khuonghoanghuy/PoliteScript.git
+cd PoliteScript
+python --version</code></pre><p class="muted small">Use Python 3.10+. CI currently verifies Python 3.10, 3.11, and 3.12. No <code>pip install</code> step is required.</p></article>
+        <div class="two-column">
+          <article class="panel">
         <p class="muted">Install Python, clone the repository, then run a <code>.polite</code> file with the AST interpreter.</p>
         <div class="two-column">
           <article class="panel">
@@ -76,7 +82,7 @@ cd PoliteScript</code></pre>
           </article>
           <article class="panel">
             <h3>Legacy compatibility runtime</h3><p class="muted small">Use this for examples that still rely on legacy-only features.</p>
-            <pre><code>python polite_runner.py examples/01_getting_started/hello_world.polite</code></pre>
+            <pre><code>python polite_runner.py --legacy path/to/program.polite</code></pre>
             <span class="tag">Compatibility runtime</span>
           </article>
         </div>
@@ -118,6 +124,10 @@ cd PoliteScript</code></pre>
         <div class="section-heading"><div><div class="eyebrow">IMPLEMENTATION STATUS</div><h2>Runtime notes</h2></div><span class="section-index">03</span></div>
         <div class="runtime-list">
           <div><span class="runtime-icon">01</span><div><h3>AST interpreter</h3><p class="muted">Includes tokenization, recursive-descent statement parsing, Pratt expression parsing, AST nodes, functions, conditions, loops, switch/case, and registered built-ins.</p></div><span class="tag green">Available</span></div>
+          <div><span class="runtime-icon">02</span><div><h3>Legacy runtime</h3><p class="muted">Remains available as an explicit compatibility fallback for legacy-only programs.</p></div><span class="tag">Available</span></div>
+          <div><span class="runtime-icon">03</span><div><h3>Modules and advanced statements</h3><p class="muted">The AST runtime supports sandboxed module loading, typed and safe execution, private module boundaries, tracing, throw semantics, range bounds, and source-aware diagnostics.</p></div><span class="tag green">Available</span></div>
+        </div>
+        <div class="note">Performance has not yet been established against representative legacy workloads. Benchmarking and profiling remain on the project roadmap.</div>
           <div><span class="runtime-icon">02</span><div><h3>Legacy runtime</h3><p class="muted">Remains available as an explicit compatibility fallback for legacy-only syntax.</p></div><span class="tag">Available</span></div>
           <div><span class="runtime-icon">03</span><div><h3>Modules and advanced statements</h3><p class="muted">AST module loading, typed and safe execution, private module access, source-aware diagnostics, and the supported control-flow features are available.</p></div><span class="tag amber">In progress</span></div>
         </div>
