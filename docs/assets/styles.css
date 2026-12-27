@@ -37,3 +37,29 @@
   .viewer-toolbar .copy-button{padding:7px 8px}
   .viewer-foot{font-size:9px}
 }
+
+/* Mobile overflow containment */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+.layout,main,.hero,.section,.two-column,.guide-grid,.api-grid,.examples-grid,.panel,.guide-card,.api-card,.example-card,.runtime-list,.type-table,.code-viewer,.hero-code{min-width:0;max-width:100%}
+.two-column>*{min-width:0}
+pre{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+pre code{white-space:pre}
+.panel pre,.guide-card pre,.wide-code{width:100%;min-width:0;overflow-x:auto}
+.side-page-link{display:block;padding:8px 10px;color:var(--muted);font-size:12px;text-decoration:none;border-radius:6px}
+.side-page-link:hover{color:var(--text);background:var(--panel2)}
+.page-layout{display:block}
+.page-layout main{max-width:1040px;margin:0 auto;padding:0 42px 32px}
+.page-hero{padding-top:65px}
+.changelog-entry{border-bottom:1px solid var(--line)}
+.changelog-entry h3{font-size:14px;margin:22px 0 8px}
+.changelog-entry ul{padding-left:22px;color:var(--muted);font-size:13px;line-height:1.9}
+.changelog-entry li{padding-left:4px;margin:4px 0}
+@media(max-width:720px){
+  .page-layout main{padding:0 19px 24px}
+  .page-hero{padding-top:45px}
+  .two-column{grid-template-columns:minmax(0,1fr)}
+  .panel pre{font-size:10px;white-space:pre;overflow-x:auto}
+  .hero-code pre,.guide-card pre,.wide-code{overflow-x:auto}
+  .topnav{min-width:0;max-width:100%}
+}
