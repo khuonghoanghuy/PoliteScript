@@ -1,16 +1,12 @@
-# If / else
+# Conditional chain with the current statement keywords
 PleaseLet score = 86
 
-Please If score >= 90 then:
+PleaseIf score >= 90 then:
     PleasePrint "Grade: A"
-Please Else then:
-    Please If score >= 80 then:
-        PleasePrint "Grade: B"
-    Please Else then:
-        Please If score >= 70 then:
-            PleasePrint "Grade: C"
-        Please Else then:
-            PleasePrint "Keep practicing."
-        Please End
-    Please End
-Please End
+PleaseIfElse score >= 80 then:
+    PleasePrint "Grade: B"
+PleaseIfElse score >= 70 then:
+    PleasePrint "Grade: C"
+PleaseElse then:
+    PleasePrint "Keep practicing."
+PleaseEnd
