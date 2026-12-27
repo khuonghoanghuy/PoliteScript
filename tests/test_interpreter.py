@@ -268,6 +268,15 @@ class ASTInterpreterTests(unittest.TestCase):
         self.assertEqual(caught.exception.filename, "runtime_error.polite")
         self.assertEqual(caught.exception.line, 1)
 
+    def test_bound_to_range_clamps_declarations_and_assignments(self):
+        source = (
+            "PleaseLet score = 150 boundTo [0, 100]\\n"
+            "PleasePrint score\\n"
+            "PleaseSet score = -10\\n"
+            "PleasePrint score"
+        )
+        self.assertEqual(run_ast(source), ["100", "0"])
+
     def test_sleep_statement_accepts_zero_milliseconds(self):
         self.assertEqual(run_ast("PleaseSleepMs 0\nPleasePrint \"awake\""), ["awake"])
 
