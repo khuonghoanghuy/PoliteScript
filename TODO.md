@@ -19,9 +19,9 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Enforce private access across AST modules when module loading is implemented.
 - [ ] Build and pass the AST compatibility acceptance suite; only then make AST execution the default.
 - [ ] Add typed execution, module loading, comments/tracing, and throw semantics to the AST.
-- [ ] Add filename-aware diagnostics and source spans to AST nodes.
+- [x] Add filename-aware lexer/parser diagnostics and source spans to AST nodes.
 - [x] Add `And`, `Or`, and `Not` with boolean-only operands, documented precedence, parentheses, and short-circuit evaluation.
-- [ ] Add parser recovery or consistently fail-fast diagnostics.
+- [x] Keep parser diagnostics consistently fail-fast with filename, line, and column context.
 
 ## Runtime correctness and performance
 - [ ] Build an AST compatibility acceptance matrix covering every example and every documented legacy feature.
