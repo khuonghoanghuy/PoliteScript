@@ -8,7 +8,7 @@ from api import load_all_apis
 from api.politeErrors import (
     BreakSignal, ContinueSignal, PolitenessAccessError, PolitenessThrowError, ReturnSignal, ThrowSignal,
 )
-from api.politeTypes import TypeSpec, execute_typed, safe_execute
+from api.politeTypes import BoundRule, TypeSpec, execute_typed, safe_execute
 from . import ast_nodes as ast
 from .parser import parse
 
@@ -34,6 +34,7 @@ class RuntimeContext:
     builtins: Dict[str, Callable[..., Any]] = field(default_factory=dict)
     functions: Dict[str, ast.FunctionDef] = field(default_factory=dict)
     private_variables: set = field(default_factory=set)
+    bounds: Dict[str, BoundRule] = field(default_factory=dict)
     modules: Dict[str, Any] = field(default_factory=dict)
     module_cache: Dict[Path, Any] = field(default_factory=dict)
     loading_modules: set = field(default_factory=set)
@@ -47,7 +48,12 @@ class RuntimeContext:
                 return scope[name]
         raise NameError("Undefined variable: " + name)
 
-    def define(self, name: str, value: Any, is_private: bool = False) -> None:
+    def define(self, name: str, value: Any, is_private: bool = False, bound=None) -> None:
+        if bound is not None:
+            self.bounds[name] = BoundRule(min_val=bound.minimum, max_val=bound.maximum)
+        rule = self.bounds.get(name)
+        if rule is not None:
+            value = rule.apply(value, name)
         self.scopes[-1][name] = value
         if len(self.scopes) == 1:
             if is_private:
@@ -55,7 +61,12 @@ class RuntimeContext:
             else:
                 self.private_variables.discard(name)
 
-    def assign(self, name: str, value: Any) -> None:
+    def assign(self, name: str, value: Any, bound=None) -> None:
+        if bound is not None:
+            self.bounds[name] = BoundRule(min_val=bound.minimum, max_val=bound.maximum)
+        rule = self.bounds.get(name)
+        if rule is not None:
+            value = rule.apply(value, name)
         for scope in reversed(self.scopes):
             if name in scope:
                 scope[name] = value
@@ -133,9 +144,9 @@ class Interpreter:
         elif isinstance(node, ast.FunctionDef):
             ctx.functions[node.name] = node
         elif isinstance(node, ast.Let):
-            ctx.define(node.name, self._evaluate(node.value), node.is_private)
+            ctx.define(node.name, self._evaluate(node.value), node.is_private, node.bound)
         elif isinstance(node, ast.SetVar):
-            ctx.assign(node.name, self._evaluate(node.value))
+            ctx.assign(node.name, self._evaluate(node.value), node.bound)
         elif isinstance(node, ast.Print):
             ctx.out.append(str(self._evaluate(node.value)))
         elif isinstance(node, ast.TypedExecute):
