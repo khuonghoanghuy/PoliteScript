@@ -30,4 +30,4 @@ python polite_runner.py path/to/program.polite --allow-fs
 python polite_runner.py path/to/program.polite --quiet
 ```
 
-This is an early development snapshot. See [TODO.md](TODO.md) for the roadmap. Planned features are not necessarily implemented yet.
+**Current version: v0.0.1 Pre-release.** This is an early development build and may contain limitations. See [CHANGELOG.md](CHANGELOG.md) for fixes in this pre-release and [TODO.md](TODO.md) for the roadmap. Planned features are not necessarily implemented yet.
