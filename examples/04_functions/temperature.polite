@@ -1,7 +1,7 @@
 # Reusable conversion function
 PleaseCreateFunction CelsiusToFahrenheit(ShouldFloat(celsius)):
     PleaseReturn celsius * 9 / 5 + 32
-Please End
+PleaseEnd
 
 PleaseLet freezing = CelsiusToFahrenheit(0)
 PleaseLet warm = CelsiusToFahrenheit(24)
