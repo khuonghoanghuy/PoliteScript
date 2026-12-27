@@ -2,14 +2,14 @@
 PleaseSafeExecuteInt "42" into parsed
 PleaseSafeExecuteInt "not a number" into invalid
 
-Please If IsSafe(parsed) then:
+PleaseIf IsSafe(parsed) then:
     PleasePrint "Parsed value: " + UnwrapSafe(parsed, 0)
-Please End
+PleaseEnd
 
-Please If IsSafe(invalid) then:
+PleaseIf IsSafe(invalid) then:
     PleasePrint "This line will not run."
-Please Else then:
+PleaseElse then:
     PleasePrint "Conversion failed safely: " + SafeError(invalid)
-Please End
+PleaseEnd
 
 PleasePrint "Fallback value: " + UnwrapSafe(invalid, -1)
