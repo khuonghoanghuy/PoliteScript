@@ -28,7 +28,7 @@ def main(argv=None) -> int:
         permissions=Permissions(allow_fs=args.allow_fs, sandbox_root=root),
     )
     try:
-        output = run_ast(source, context)
+        output = run_ast(source, context, filename=str(target) if args.file else None)
     except Exception as exc:
         print(f"PoliteLang error: {exc}", file=sys.stderr)
         return 1
