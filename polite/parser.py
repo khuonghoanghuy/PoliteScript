@@ -23,6 +23,7 @@ class Parser:
         "ShouldFloat": "Float",
         "ShouldString": "String",
         "ShouldDynamic": "Dynamic",
+        "ShoulDDynamic": "Dynamic",
     }
 
     def __init__(self, tokens: Sequence[Token]):
