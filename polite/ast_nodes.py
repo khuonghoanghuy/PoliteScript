@@ -172,3 +172,9 @@ class ModuleImport(Node):
 @dataclass
 class Sleep(Node):
     milliseconds: Any
+
+
+@dataclass
+class BoundRange(Node):
+    minimum: Optional[float]
+    maximum: Optional[float]
