@@ -3,6 +3,7 @@ import unittest
 from api.politeErrors import PolitenessAccessError, PolitenessTypeError
 from polite.interpreter import Interpreter, RuntimeContext, run_ast
 from polite import parse
+from polite.parser import ParserError
 
 
 class ASTInterpreterTests(unittest.TestCase):
@@ -218,6 +219,62 @@ class ASTInterpreterTests(unittest.TestCase):
     def test_break_outside_loop_is_rejected(self):
         with self.assertRaisesRegex(RuntimeError, "inside a loop"):
             run_ast("PleaseBreak")
+
+
+class BooleanExpressionTests(unittest.TestCase):
+    def test_and_has_higher_precedence_than_or(self):
+        source = (
+            "PleaseIf Yes Or No And No then:\n"
+            "PleasePrint \"correct\"\n"
+            "PleaseElse then:\n"
+            "PleasePrint \"incorrect\"\n"
+            "PleaseEnd"
+        )
+        self.assertEqual(run_ast(source), ["correct"])
+
+    def test_not_binds_to_comparison_before_and(self):
+        source = (
+            "PleaseIf Not 1 < 2 And No then:\n"
+            "PleasePrint \"incorrect\"\n"
+            "PleaseElse then:\n"
+            "PleasePrint \"correct\"\n"
+            "PleaseEnd"
+        )
+        self.assertEqual(run_ast(source), ["correct"])
+
+    def test_parenthesized_boolean_expressions(self):
+        source = (
+            "PleaseIf (Yes Or No) And (Not No) then:\n"
+            "PleasePrint \"correct\"\n"
+            "PleaseEnd"
+        )
+        self.assertEqual(run_ast(source), ["correct"])
+
+    def test_and_or_short_circuit(self):
+        self.assertEqual(run_ast(
+            "PleaseIf No And Missing then:\n"
+            "PleasePrint \"incorrect\"\n"
+            "PleaseElse then:\n"
+            "PleasePrint \"and short-circuited\"\n"
+            "PleaseEnd\n"
+            "PleaseIf Yes Or Missing then:\n"
+            "PleasePrint \"or short-circuited\"\n"
+            "PleaseEnd"
+        ), ["and short-circuited", "or short-circuited"])
+
+    def test_logical_operators_require_boolean_values(self):
+        with self.assertRaisesRegex(TypeError, "requires Yes/No"):
+            run_ast(
+                "PleaseIf 1 And Yes then:\n"
+                "PleasePrint \"never\"\n"
+                "PleaseEnd"
+            )
+        with self.assertRaisesRegex(TypeError, "requires a Yes/No"):
+            run_ast("PleasePrint Not 1")
+
+    def test_incomplete_boolean_expression_fails_fast(self):
+        with self.assertRaises(ParserError):
+            parse("PleasePrint Yes And")
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Build and pass the AST compatibility acceptance suite; only then make AST execution the default.
 - [ ] Add typed execution, module loading, comments/tracing, and throw semantics to the AST.
 - [ ] Add filename-aware diagnostics and source spans to AST nodes.
-- [ ] Add logical operators and complete boolean-expression grammar.
+- [x] Add `And`, `Or`, and `Not` with boolean-only operands, documented precedence, parentheses, and short-circuit evaluation.
 - [ ] Add parser recovery or consistently fail-fast diagnostics.
 
 ## Runtime correctness and performance

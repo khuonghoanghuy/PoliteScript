@@ -31,7 +31,8 @@ print("\\n".join(output))
   `PleaseEnd`.
 - `PleaseBreak` and `PleaseContinue` inside loops.
 - `PleaseIf`, `PleaseIfElse`, `PleaseElse`, and `PleaseEnd` use the standardized conditional syntax.
-- Arithmetic, comparisons, unary operators, and named builtin calls.
+- Arithmetic, comparisons, logical `And` / `Or` / `Not`, and named builtin calls.
+- Boolean operators require `Yes` / `No` values. `Not` binds more tightly than `And`, and `And` more tightly than `Or`; parentheses can group expressions. `And` and `Or` short-circuit.
 - Existing APIs registered by `api.load_all_apis()`.
 
 ## Control-flow details
@@ -51,7 +52,7 @@ The AST interpreter is opt-in and is not yet a drop-in replacement for the
 legacy runner. In particular, AST module loading is not implemented, so
 cross-module enforcement of `PleasePrivate` is not available yet. Typed
 execution statements, module loading, comments/tracing, throw semantics,
-logical operators, and several other legacy features still need AST support.
+several other legacy features still need AST support.
 
 Use `python -m polite path/to/program.polite` for the AST interpreter.
 Use `python polite_runner.py path/to/program.polite` when a script relies on
