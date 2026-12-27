@@ -30,6 +30,7 @@ print("\\n".join(output))
   `PleaseWhile`, `PleaseFor`, `PleaseSwitch`, `Case`, and
   `PleaseEnd`.
 - `PleaseBreak` and `PleaseContinue` inside loops.
+- `PleaseIf`, `PleaseIfElse`, `PleaseElse`, and `PleaseEnd` use the standardized conditional syntax.
 - Arithmetic, comparisons, unary operators, and named builtin calls.
 - Existing APIs registered by `api.load_all_apis()`.
 
