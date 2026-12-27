@@ -84,7 +84,7 @@ def _split_args(raw: str) -> List[str]:
             buf.append(ch)
             escaped = False
             continue
-        if ch == "\\\\":
+        if ch == "\\":
             buf.append(ch)
             if quote is not None:
                 escaped = True
@@ -131,7 +131,7 @@ def _eval_value(expr: str, api: RuntimeAPI) -> Any:
                 escaped = False
                 continue
             if quote is not None:
-                if ch == "\\\\":
+                if ch == "\\":
                     escaped = True
                 elif ch == quote:
                     quote = None
@@ -256,7 +256,7 @@ def _find_top_level_op(expr: str, ops: Tuple[str, ...]) -> Tuple[int, str]:
             escaped = False
             continue
         if quote is not None:
-            if ch == "\\\\":
+            if ch == "\\":
                 escaped = True
             elif ch == quote:
                 quote = None
