@@ -165,3 +165,8 @@ class Throw(Node):
 class ModuleImport(Node):
     path: str
     alias: str
+
+
+@dataclass
+class Sleep(Node):
+    milliseconds: Any
