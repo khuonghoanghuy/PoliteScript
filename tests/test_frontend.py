@@ -71,9 +71,9 @@ class ParserTests(unittest.TestCase):
             "PleaseEnd\n"
             "PleaseSwitch i then:\n"
             "Case 3:\n"
-            "PleasePrint \\"three\\"\n"
+            "PleasePrint 30\n"
             "PleaseElse:\n"
-            "PleasePrint \\"other\\"\n"
+            "PleasePrint 0\n"
             "PleaseEnd"
         )
         self.assertIsInstance(program.statements[0], For)
