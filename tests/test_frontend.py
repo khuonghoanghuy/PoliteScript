@@ -87,11 +87,11 @@ class ParserTests(unittest.TestCase):
     def test_parser_diagnostic_includes_filename(self):
         with self.assertRaises(ParserError) as caught:
             parse("PleaseLet = 3", filename="broken.polite")
-        self.assertIn("broken.polite:1:1", str(caught.exception))
+        self.assertIn("broken.polite:1:11", str(caught.exception))
         self.assertEqual(caught.exception.filename, "broken.polite")
 
     def test_ast_nodes_include_source_spans(self):
-        program = parse("PleaseLet total = 1 + 2\\nPleasePrint total", filename="sample.polite")
+        program = parse("PleaseLet total = 1 + 2\nPleasePrint total", filename="sample.polite")
         declaration = program.statements[0]
         self.assertEqual(declaration.span.filename, "sample.polite")
         self.assertEqual((declaration.span.start_line, declaration.span.start_column), (1, 1))
