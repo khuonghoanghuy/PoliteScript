@@ -71,26 +71,83 @@ class RuntimeAPI:
 
 
 def _split_args(raw: str) -> List[str]:
-    args, buf, quote = [], [], None
+    """Split arguments while respecting nested calls, quotes and escapes."""
+    if not raw.strip():
+        return []
+    args: List[str] = []
+    buf: List[str] = []
+    quote: Optional[str] = None
+    depth = 0
+    escaped = False
     for ch in raw:
-        if ch in ('"', "'") and quote is None:
+        if escaped:
+            buf.append(ch)
+            escaped = False
+            continue
+        if ch == "\\\\":
+            buf.append(ch)
+            if quote is not None:
+                escaped = True
+            continue
+        if quote is not None:
+            buf.append(ch)
+            if ch == quote:
+                quote = None
+        elif ch in ('"', "'"):
             quote = ch
             buf.append(ch)
-        elif ch == quote:
-            quote = None
+        elif ch == "(":
+            depth += 1
             buf.append(ch)
-        elif ch == "," and quote is None:
-            args.append("".join(buf).strip())
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                raise PolitenessError("Unexpected ')' in argument list")
+            buf.append(ch)
+        elif ch == "," and depth == 0:
+            item = "".join(buf).strip()
+            if not item:
+                raise PolitenessError("Empty function argument")
+            args.append(item)
             buf = []
         else:
             buf.append(ch)
-    if "".join(buf).strip():
-        args.append("".join(buf).strip())
+    if quote is not None or depth != 0:
+        raise PolitenessError("Unclosed quote or parenthesis in argument list")
+    tail = "".join(buf).strip()
+    if tail:
+        args.append(tail)
+    elif args:
+        raise PolitenessError("Trailing comma in argument list")
     return args
 
 
 def _eval_value(expr: str, api: RuntimeAPI) -> Any:
     expr = expr.strip()
+    while expr.startswith("(") and expr.endswith(")"):
+        depth, quote, escaped, wraps_all = 0, None, False, True
+        for pos, ch in enumerate(expr):
+            if escaped:
+                escaped = False
+                continue
+            if quote is not None:
+                if ch == "\\\\":
+                    escaped = True
+                elif ch == quote:
+                    quote = None
+                continue
+            if ch in ('"', "'"):
+                quote = ch
+            elif ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0 and pos != len(expr) - 1:
+                    wraps_all = False
+                    break
+        if not wraps_all or depth != 0:
+            break
+        expr = expr[1:-1].strip()
     if expr == "Yes":
         return True
     if expr == "No":
@@ -150,11 +207,6 @@ def _eval_value(expr: str, api: RuntimeAPI) -> Any:
     if m_call:
         fn_name, raw_args = m_call.groups()
         args = [_eval_value(a, api) for a in _split_args(raw_args)]
-             # 3. Gọi hàm builtin / function
-    m_call = re.fullmatch(r"(\w+)\((.*)\)", expr)
-    if m_call:
-        fn_name, raw_args = m_call.groups()
-        args = [_eval_value(a, api) for a in _split_args(raw_args)]
         if api.current_module and fn_name in api.current_module.functions:
             fn = api.current_module.functions[fn_name]
             base_scope = dict(api.current_module.globals_scope)
@@ -194,21 +246,39 @@ def _eval_cond(cond: str, api: RuntimeAPI) -> bool:
     return bool(_eval_value(cond, api))
 
 def _find_top_level_op(expr: str, ops: Tuple[str, ...]) -> Tuple[int, str]:
+    """Find the rightmost binary operator outside quoted/nested sections."""
     quote: Optional[str] = None
     depth = 0
+    escaped = False
+    candidates: List[Tuple[int, str]] = []
     for idx, ch in enumerate(expr):
-        if ch in ('"', "'") and quote is None:
+        if escaped:
+            escaped = False
+            continue
+        if quote is not None:
+            if ch == "\\\\":
+                escaped = True
+            elif ch == quote:
+                quote = None
+            continue
+        if ch in ('"', "'"):
             quote = ch
-        elif ch == quote:
-            quote = None
-        elif quote is None:
-            if ch == "(":
-                depth += 1
-            elif ch == ")" and depth > 0:
-                depth -= 1
-            elif depth == 0 and ch in ops and idx > 0:
-                return idx, ch
-    return -1, ""
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                raise PolitenessError("Unexpected ')' in expression")
+        elif depth == 0 and ch in ops:
+            previous = expr[:idx].rstrip()
+            if not previous:
+                continue
+            if ch in "+-" and previous[-1] in "+-*/%(":
+                continue
+            candidates.append((idx, ch))
+    if quote is not None or depth != 0:
+        raise PolitenessError("Unclosed quote or parenthesis in expression")
+    return candidates[-1] if candidates else (-1, "")
 
 def _find_block_end(lines: List[str], start: int) -> Tuple[Optional[int], int]:
     depth = 1
@@ -351,8 +421,7 @@ def _exec_lines(lines: List[str], api: RuntimeAPI) -> None:
         m_exec = re.fullmatch(r'PleaseExecute(Int|Float|String)\s+(.+?)\s+into\s+(\w+)', line)
         if m_exec:
             kind, raw_expr, var_name = m_exec.groups()
-            expr = str(_eval_value(raw_expr, api))
-            val = execute_typed(expr, kind, lambda e: _eval_value(e, api))
+            val = execute_typed(raw_expr, kind, lambda e: _eval_value(e, api))
             api.set_var(var_name, val, create_local=False)
             i += 1
             continue
@@ -361,8 +430,7 @@ def _exec_lines(lines: List[str], api: RuntimeAPI) -> None:
         m_safe = re.fullmatch(r'PleaseSafeExecute(Int|Float|String|Dynamic)\s+(.+?)\s+into\s+(\w+)', line)
         if m_safe:
             kind, raw_expr, var_name = m_safe.groups()
-            expr = str(_eval_value(raw_expr, api))
-            val = safe_execute(kind, expr, lambda e: _eval_value(e, api))
+            val = safe_execute(kind, raw_expr, lambda e: _eval_value(e, api))
             api.set_var(var_name, val, create_local=False)
             i += 1
             continue
@@ -384,10 +452,13 @@ def _exec_lines(lines: List[str], api: RuntimeAPI) -> None:
             api.out.append(str(_eval_value(line[len("PleasePrint "):], api)))
         elif line.startswith("PleaseComment "):
             if not api.quiet:
-                api.out.append(f"[INFO] {_eval_value(line[len('PleaseComment '):], api) if line[len('PleaseComment '):].strip().startswith(('\"', '\'')) else line[len('PleaseComment '):].strip()}")
+                raw_comment = line[len("PleaseComment "):].strip()
+                comment = _eval_value(raw_comment, api) if raw_comment.startswith(('"', "'")) else raw_comment
+                api.out.append(f"[INFO] {comment}")
         elif line.startswith("PleaseTrace "):
             raw_t = line[len("PleaseTrace "):].strip()
-            api.out.append(f"[TRACE] {_eval_value(raw_t, api) if raw_t.startswith(('\"', '\'')) else raw_t}")
+            trace_value = _eval_value(raw_t, api) if raw_t.startswith(('"', "'")) else raw_t
+            api.out.append(f"[TRACE] {trace_value}")
         else:
             raise PolitenessError(f"Unknown or impolite statement: {line}")
 
