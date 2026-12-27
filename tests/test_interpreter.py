@@ -3,6 +3,7 @@ import unittest
 from api.politeErrors import PolitenessAccessError, PolitenessTypeError
 from polite.interpreter import Interpreter, RuntimeContext, run_ast
 from polite import parse
+from polite.parser import ParserError
 
 
 class ASTInterpreterTests(unittest.TestCase):
@@ -218,13 +219,6 @@ class ASTInterpreterTests(unittest.TestCase):
     def test_break_outside_loop_is_rejected(self):
         with self.assertRaisesRegex(RuntimeError, "inside a loop"):
             run_ast("PleaseBreak")
-
-
-import unittest
-
-from polite import parse
-from polite.interpreter import run_ast
-from polite.parser import ParserError
 
 
 class BooleanExpressionTests(unittest.TestCase):
