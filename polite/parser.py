@@ -94,6 +94,8 @@ class Parser:
     def _statement(self):
         is_private = self._match("PleasePrivate")
         word = self.current.value
+        if word == "Please" and self.index + 1 < len(self.tokens) and self.tokens[self.index + 1].value in ("If", "Else", "End"):
+            raise ParserError("Legacy split conditional syntax is deprecated; use PleaseIf, PleaseIfElse, PleaseElse, and PleaseEnd", self.current, self.filename)
 
         if word == "PleaseCreateFunction":
             self._advance()
@@ -125,9 +127,10 @@ class Parser:
             name = self._expect_ident()
             self._expect("=")
             value = self._expression()
+            bound = self._bound_clause()
             if is_private and word != "PleaseLet":
                 raise ParserError("PleasePrivate can only prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
-            return ast.Let(name, value, is_private) if word == "PleaseLet" else ast.SetVar(name, value)
+            return ast.Let(name, value, is_private, bound) if word == "PleaseLet" else ast.SetVar(name, value, bound)
         if is_private:
             raise ParserError("PleasePrivate must prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
         if word == "PleaseGetModule":
@@ -234,6 +237,29 @@ class Parser:
                 raise ParserError("PleaseSwitch requires at least one Case", self.current, self.filename)
             return ast.Switch(value, tuple(cases), otherwise)
         raise ParserError(f"Unknown statement {word!r}", self.current, self.filename)
+
+    def _bound_endpoint(self):
+        negative = self._match("-")
+        token = self.current
+        if token.kind == "IDENT" and token.value.lower() in ("none", "inf"):
+            self._advance()
+            return None
+        if token.kind not in ("INT", "FLOAT"):
+            raise ParserError("Range bounds must be numeric or None/inf", token, self.filename)
+        self._advance()
+        value = float(token.value) if token.kind == "FLOAT" else int(token.value)
+        return -value if negative else value
+
+    def _bound_clause(self):
+        if not self._match("boundTo"):
+            return None
+        if not self._match("["):
+            raise ParserError("AST supports range bounds only: use boundTo [minimum, maximum]; target-scope bounds are deprecated", self.current, self.filename)
+        minimum = self._bound_endpoint()
+        self._expect(",")
+        maximum = self._bound_endpoint()
+        self._expect("]")
+        return ast.BoundRange(minimum, maximum)
 
     def _expect_string(self) -> str:
         if self.current.kind != "STRING":
