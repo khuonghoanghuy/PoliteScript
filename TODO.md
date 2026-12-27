@@ -18,15 +18,15 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [x] Implement PleaseSwitch with ordered Case matching and an optional PleaseElse default.
 - [x] Enforce private function access across AST module boundaries.
 - [x] Build and pass an AST acceptance suite covering every repository example, file I/O round trips, typed execution, modules, tracing, throw, source spans, booleans, and control flow.
-- [ ] Complete the legacy compatibility matrix and migration/deprecation decisions; only then make AST execution the default.
+- [x] Complete the supported legacy compatibility matrix and migration/deprecation decisions; switch the default CLI to AST only after the matrix passes.
 - [x] Add typed execution, sandboxed AST module loading, comments/tracing, and throw semantics to the AST.
 - [x] Add filename-aware lexer/parser diagnostics and source spans to AST nodes.
 - [x] Add `And`, `Or`, and `Not` with boolean-only operands, documented precedence, parentheses, and short-circuit evaluation.
 - [x] Keep parser diagnostics consistently fail-fast with filename, line, and column context.
 
 ## Runtime correctness and performance
-- [ ] Build an AST compatibility acceptance matrix covering every example and every documented legacy feature.
-- [ ] Identify unsupported legacy-only syntax and either implement it in AST or explicitly deprecate it with migration notes.
+- [x] Build and pass an AST compatibility acceptance matrix covering every example and every active documented legacy feature.
+- [x] Identify unsupported legacy-only syntax and either implement it in AST or explicitly deprecate it with migration notes.
 - [x] Add end-to-end AST execution coverage for every existing repository example.
 - [x] Add differential compatibility tests for implemented legacy constructs: arithmetic, functions, if/while, typed/safe execution, modules, private access, comments/tracing, sleep, throw, and sandboxed file I/O.
 - [x] Port numeric range `boundTo [minimum, maximum]`; reject the unused target-scope form with a migration diagnostic.
@@ -36,7 +36,7 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Profile representative workloads before optimizing; prioritize scope lookup, dispatch, and allocation only when measurements justify it.
 - [ ] Add safe compiled-program caching where source and permissions are accounted for.
 - [ ] Add execution-time, recursion, nesting, and memory limits.
-- [ ] Add filename, line, and column information to runtime errors.
+- [x] Add filename, line, and column information to AST runtime errors.
 - [ ] Remove `polite_runner.py` and the legacy execution engine only after feature parity, compatibility acceptance, CLI migration, and migration tests pass.
 
 ## Language features
@@ -47,12 +47,12 @@ This roadmap tracks implementation status. A task is complete only when implemen
 
 ## Types, safety, and permissions
 - [ ] Test ShouldInt, ShouldString, ShouldFloat, and ShouldDynamic guards.
-- [ ] Implement or remove the currently unused BoundRule.target_scope behavior.
+- [x] Deprecate the unused BoundRule.target_scope form; AST supports numeric range bounds.
 - [ ] Make PleaseExecute* and PleaseSafeExecute* conversion rules consistent and documented.
 - [x] Enforce sandbox boundaries for module imports as well as file I/O.
-- [ ] Test circular imports, caching, aliases, and private access.
+- [x] Test circular imports, path caching, module aliases, and private access.
 - [ ] Clarify allow_shell: implement a restricted API only if intended, otherwise remove the unused permission.
-- [ ] Test filesystem access is denied unless --allow-fs is enabled.
+- [x] Test filesystem access is denied unless --allow-fs is enabled.
 - [ ] Review symlink and path traversal behavior.
 
 ## Built-in APIs
@@ -67,4 +67,4 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Add contribution guide.
 - [ ] Define versioning and compatibility policy.
 - [ ] Review expression evaluation, filesystem access, and module loading for security.
-- [ ] Add an end-to-end acceptance suite.
+- [x] Add an end-to-end acceptance suite.
