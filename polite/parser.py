@@ -154,6 +154,9 @@ class Parser:
                 parts.append(self._advance())
             message = parts[0].value if len(parts) == 1 and parts[0].kind == "STRING" else " ".join(part.value for part in parts)
             return ast.Comment(message) if word == "PleaseComment" else ast.Trace(message)
+        if word == "PleaseSleepMs":
+            self._advance()
+            return ast.Sleep(self._expression())
         if word == "PleaseThrow":
             self._advance()
             return ast.Throw(self._expression())
