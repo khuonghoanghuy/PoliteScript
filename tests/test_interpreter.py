@@ -105,6 +105,25 @@ class ASTInterpreterTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "function boundary"):
             run_ast(source)
 
+    def test_for_loop_preserves_private_variable_export_status(self):
+        context = RuntimeContext()
+        run_ast(
+            "PleasePrivate PleaseLet counter = 99\\n"
+            "PleaseFor counter = 1 to 2 then:\\n"
+            "PleaseEnd",
+            context=context,
+        )
+        with self.assertRaises(PolitenessAccessError):
+            context.get_public("counter")
+
+    def test_legacy_dynamic_guard_alias_is_accepted(self):
+        self.assertEqual(run_ast(
+            "PleaseCreateFunction Echo(ShoulDDynamic(value)):\\n"
+            "PleaseReturn value\\n"
+            "PleaseEnd\\n"
+            "PleasePrint Echo(7)"
+        ), ["7"])
+
     def test_loop_limit(self):
         context = RuntimeContext()
         interpreter = Interpreter(context, max_loop_iterations=3)
