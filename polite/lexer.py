@@ -13,21 +13,26 @@ class Token:
     value: str
     line: int
     column: int
+    end_line: int = 0
+    end_column: int = 0
 
 
 class LexerError(SyntaxError):
-    def __init__(self, message: str, line: int, column: int):
-        super().__init__(f"{message} at line {line}, column {column}")
+    def __init__(self, message: str, line: int, column: int, filename: str = None):
+        location = f"{filename}:" if filename else ""
+        super().__init__(f"{location}{line}:{column}: {message}")
         self.line = line
         self.column = column
+        self.filename = filename
 
 
 class Lexer:
     _TWO_CHAR = {"==", "!=", ">=", "<="}
     _SINGLE = set("+-*/%()=,:<>")
 
-    def __init__(self, source: str):
+    def __init__(self, source: str, filename: str = None):
         self.source = source
+        self.filename = filename
         self.index = 0
         self.line = 1
         self.column = 1
@@ -49,7 +54,7 @@ class Lexer:
         return ch
 
     def _emit(self, kind: str, value: str, line: int, column: int) -> None:
-        self.tokens.append(Token(kind, value, line, column))
+        self.tokens.append(Token(kind, value, line, column, self.line, self.column))
 
     def tokenize(self) -> List[Token]:
         while self._peek():
@@ -81,7 +86,7 @@ class Lexer:
                 kind = "PUNCT" if ch in "(),:" else "OP"
                 self._emit(kind, ch, line, col)
             else:
-                raise LexerError(f"Unexpected character {ch!r}", line, col)
+                raise LexerError(f"Unexpected character {ch!r}", line, col, self.filename)
         self._emit("EOF", "", self.line, self.column)
         return self.tokens
 
@@ -93,11 +98,11 @@ class Lexer:
         while self._peek() and self._peek() != quote:
             ch = self._advance()
             if ch == "\n":
-                raise LexerError("Unterminated string literal", line, col)
+                raise LexerError("Unterminated string literal", line, col, self.filename)
             if ch == "\\":
                 escaped = self._advance()
                 if not escaped:
-                    raise LexerError("Unterminated escape sequence", self.line, self.column)
+                    raise LexerError("Unterminated escape sequence", self.line, self.column, self.filename)
                 chars.append(escapes.get(escaped, escaped))
             else:
                 chars.append(ch)
@@ -128,5 +133,5 @@ class Lexer:
         self._emit("IDENT", value, line, col)
 
 
-def tokenize(source: str) -> List[Token]:
-    return Lexer(source).tokenize()
+def tokenize(source: str, filename: str = None) -> List[Token]:
+    return Lexer(source, filename=filename).tokenize()
