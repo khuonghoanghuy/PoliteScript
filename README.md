@@ -2,6 +2,8 @@
 
 A beginner-friendly, general-purpose scripting language with its own language design and readable, distinctive `Please...` syntax. Python powers the implementation and runtime; PoliteScript syntax and semantics are independent of Python.
 
+**[Open the PoliteScript documentation website](https://khuonghoanghuy.github.io/PoliteScript/)** (published with GitHub Pages).
+
 ## Development version
 
 **Current development version: v0.0.4-dev.** The AST execution engine now supports:
