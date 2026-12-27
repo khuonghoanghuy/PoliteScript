@@ -74,17 +74,17 @@
       "ReadFile", "WriteFile", "IsSafe", "UnwrapSafe", "SafeError",
       "ToSafeInt", "ToSafeFloat", "ToSafeString"
     ]);
-    const pattern = /#[^\\n]*|"(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\\b\\d+(?:\\.\\d+)?\\b|\\b[A-Za-z_][A-Za-z0-9_]*\\b|==|!=|<=|>=|[+\\-*/%=<>]/g;
+    const pattern = /#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|==|!=|<=|>=|[+\-*/%=<>]/g;
     return source.replace(pattern, token => {
       let kind = "";
       if (token.startsWith("#")) kind = "comment";
       else if (token.startsWith('"') || token.startsWith("'")) kind = "string";
-      else if (/^\\d/.test(token)) kind = "number";
+      else if (/^\d/.test(token)) kind = "number";
       else if (token === "Case") kind = "case";
       else if (keywords.has(token)) kind = "keyword";
       else if (types.has(token)) kind = "type";
       else if (builtins.has(token)) kind = "builtin";
-      else if (/^(==|!=|<=|>=|[+\\-*/%=<>])$/.test(token)) kind = "operator";
+      else if (/^(==|!=|<=|>=|[+\-*/%=<>])$/.test(token)) kind = "operator";
       return kind ? '<span class="token-' + kind + '">' + escapeHtml(token) + '</span>' : escapeHtml(token);
     });
   }
