@@ -240,6 +240,7 @@ class Parser:
         else:
             raise ParserError("Expected an expression", token, self.filename)
 
+        left.span = self._span(token, token)
         while True:
             if self._match("("):
                 args = []
@@ -258,6 +259,7 @@ class Parser:
             self._advance()
             right = self._expression(precedence + 1)
             left = ast.Binary(left, op, right)
+            left.span = self._span(token, self.tokens[max(0, self.index - 1)])
         return left
 
 
