@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.0.3-dev
+
+### Added
+- Added a tree-walking AST interpreter and the `python -m polite` execution entry point.
+- Added user-defined functions with typed parameters, local scopes, return values, recursion, and a configurable call-depth limit.
+- Added `PleasePrivate` declarations for top-level variables and functions, with guarded public-export accessors.
+- Added interpreter regression tests for function behavior, type guards, private declarations, and invalid control flow.
+- Added an AST interpreter benchmark scaffold.
+
+### Compatibility and performance
+- Kept `polite_runner.py` available for syntax not yet supported by the AST interpreter.
+- Private access is guarded through the current public-export accessors; cross-module enforcement awaits AST module loading.
+- No AST runtime speedup is claimed. Comparative benchmarks against the legacy runtime remain future work.
+
 ## v0.0.2
 
 ### Added
