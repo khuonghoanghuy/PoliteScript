@@ -1,6 +1,7 @@
 """Tree-walking interpreter for the PoliteLang AST."""
 from dataclasses import dataclass, field
 from pathlib import Path
+import time
 from typing import Any, Callable, Dict, List, Optional
 
 from api import load_all_apis
@@ -138,6 +139,9 @@ class Interpreter:
             ctx.out.append(f"[TRACE] {node.message}")
         elif isinstance(node, ast.Throw):
             raise ThrowSignal(PolitenessThrowError(str(self._evaluate(node.value))))
+        elif isinstance(node, ast.Sleep):
+            milliseconds = self._evaluate(node.milliseconds)
+            time.sleep(max(0, int(milliseconds)) / 1000.0)
         elif isinstance(node, ast.Return):
             raise ReturnSignal(self._evaluate(node.value) if node.value is not None else None)
         elif isinstance(node, ast.Break):
