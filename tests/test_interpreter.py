@@ -261,6 +261,13 @@ class ASTInterpreterTests(unittest.TestCase):
             with self.assertRaisesRegex(PermissionError, "escapes sandbox"):
                 run_ast('PleaseGetModule "../outside.polite" as Outside', context=context)
 
+    def test_runtime_errors_include_filename_and_statement_span(self):
+        with self.assertRaises(NameError) as caught:
+            run_ast("PleasePrint missing_value", filename="runtime_error.polite")
+        self.assertIn("runtime_error.polite:1:1", str(caught.exception))
+        self.assertEqual(caught.exception.filename, "runtime_error.polite")
+        self.assertEqual(caught.exception.line, 1)
+
     def test_sleep_statement_accepts_zero_milliseconds(self):
         self.assertEqual(run_ast("PleaseSleepMs 0\nPleasePrint \"awake\""), ["awake"])
 
