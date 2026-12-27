@@ -270,9 +270,9 @@ class ASTInterpreterTests(unittest.TestCase):
 
     def test_bound_to_range_clamps_declarations_and_assignments(self):
         source = (
-            "PleaseLet score = 150 boundTo [0, 100]\\n"
-            "PleasePrint score\\n"
-            "PleaseSet score = -10\\n"
+            "PleaseLet score = 150 boundTo [0, 100]\n"
+            "PleasePrint score\n"
+            "PleaseSet score = -10\n"
             "PleasePrint score"
         )
         self.assertEqual(run_ast(source), ["100", "0"])
