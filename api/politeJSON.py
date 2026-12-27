@@ -4,6 +4,10 @@ import json
 from .politeErrors import PolitenessJSONError
 
 
+def _reject_nonstandard_constant(value):
+    raise ValueError(f"non-standard numeric constant {value!r} is not valid JSON")
+
+
 def parse_json(text):
     """Parse JSON text and provide source-position details on failure."""
     if not isinstance(text, str):
@@ -11,7 +15,7 @@ def parse_json(text):
             f"PleaseJSONParse expects a string, got {type(text).__name__}"
         )
     try:
-        return json.loads(text)
+        return json.loads(text, parse_constant=_reject_nonstandard_constant)
     except json.JSONDecodeError as exc:
         raise PolitenessJSONError(
             f"PleaseJSONParse: invalid JSON at line {exc.lineno}, "
@@ -24,7 +28,7 @@ def parse_json(text):
 def stringify_json(value):
     """Serialize JSON-compatible values without silently emitting NaN/Infinity."""
     try:
-        return json.dumps(value, ensure_ascii=False, allow_nan=False)
+        return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     except (TypeError, ValueError, OverflowError, RecursionError) as exc:
         detail = str(exc)
         if "Circular reference" in detail:
