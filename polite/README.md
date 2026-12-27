@@ -31,7 +31,7 @@ print("\\n".join(output))
 - `PleaseBreak` and `PleaseContinue` inside loops.
 - `PleaseExecuteInt`, `PleaseExecuteFloat`, `PleaseExecuteString`, and corresponding `PleaseSafeExecute*` statements.
 - `PleaseGetModule` and `PleaseRunModule`, with sandboxed paths, caching, circular-import detection, and cross-module private-function enforcement.
-- `PleaseComment`, `PleaseTrace`, and `PleaseThrow`.
+- `PleaseComment`, `PleaseTrace`, `PleaseThrow`, and `PleaseSleepMs`.
 - Source spans on AST nodes and filename-aware lexer/parser diagnostics.
 - `PleaseIf`, `PleaseIfElse`, `PleaseElse`, and `PleaseEnd` use the standardized conditional syntax.
 - Arithmetic, comparisons, logical `And` / `Or` / `Not`, and named builtin calls.
