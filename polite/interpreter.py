@@ -107,7 +107,9 @@ class Interpreter:
 
     def _execute(self, node) -> None:
         ctx = self.context
-        if isinstance(node, ast.FunctionDef):
+        if isinstance(node, ast.ModuleImport):
+            self._load_module(node)
+        elif isinstance(node, ast.FunctionDef):
             ctx.functions[node.name] = node
         elif isinstance(node, ast.Let):
             ctx.define(node.name, self._evaluate(node.value), node.is_private)
