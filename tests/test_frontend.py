@@ -1,7 +1,7 @@
 import unittest
 
 from polite import LexerError, ParserError, parse, tokenize
-from polite.ast_nodes import Binary, For, If, Let, Print, Program, Switch, While
+from polite.ast_nodes import Binary, For, If, Switch, While
 
 
 class LexerTests(unittest.TestCase):
@@ -53,12 +53,12 @@ class ParserTests(unittest.TestCase):
 
     def test_if_ifelse_else_chain(self):
         program = parse(
-            "PleaseIf No then:\\n"
-            "PleasePrint 0\\n"
-            "PleaseIfElse Yes then:\\n"
-            "PleasePrint 1\\n"
-            "PleaseElse then:\\n"
-            "PleasePrint 2\\n"
+            "PleaseIf No then:\n"
+            "PleasePrint 0\n"
+            "PleaseIfElse Yes then:\n"
+            "PleasePrint 1\n"
+            "PleaseElse then:\n"
+            "PleasePrint 2\n"
             "PleaseEnd"
         )
         self.assertIsInstance(program.statements[0], If)
@@ -66,14 +66,14 @@ class ParserTests(unittest.TestCase):
 
     def test_for_and_switch_syntax(self):
         program = parse(
-            "PleaseFor i = 1 to 3 then:\\n"
-            "PleasePrint i\\n"
-            "PleaseEnd\\n"
-            "PleaseSwitch i then:\\n"
-            "Case 3:\\n"
-            "PleasePrint \\\"three\\\"\\n"
-            "PleaseElse:\\n"
-            "PleasePrint \\\"other\\\"\\n"
+            "PleaseFor i = 1 to 3 then:\n"
+            "PleasePrint i\n"
+            "PleaseEnd\n"
+            "PleaseSwitch i then:\n"
+            "Case 3:\n"
+            "PleasePrint \\"three\\"\n"
+            "PleaseElse:\n"
+            "PleasePrint \\"other\\"\n"
             "PleaseEnd"
         )
         self.assertIsInstance(program.statements[0], For)
