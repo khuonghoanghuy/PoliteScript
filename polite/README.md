@@ -1,27 +1,49 @@
-# Polite frontend and interpreter
+# Polite frontend and AST interpreter
 
-The package exposes a lexer, parser, AST node model, and an experimental
-AST tree-walking interpreter.
+The `polite` package exposes a lexer, parser, AST node model, and an
+experimental AST tree-walking interpreter.
+
+## Execute a script
 
 ```python
 from polite.interpreter import run_ast
 
 output = run_ast("""
-PleaseLet answer = (6 * 7)
-PleasePrint answer
+PleaseCreateFunction Multiply(ShouldInt(a), ShouldInt(b)):
+    PleaseReturn a * b
+PleaseEnd
+
+PleasePrint Multiply(6, 7)
 """)
-print("\\n".join(output))
+print("\n".join(output))
 ```
 
-The interpreter evaluates AST nodes directly. It does not reparse expression
-strings during execution. The current AST grammar supports variable declaration
-and assignment, print, return, if/else, while, break/continue, arithmetic and
-comparison expressions, named builtin calls, and the APIs registered by
-`api.load_all_apis()`.
+## Supported AST features
 
-The interpreter is an opt-in engine while language/runtime parity is built.
-The legacy runner remains the compatibility path for syntax not yet represented
-in the AST, including user-defined functions, typed execution statements,
-module loading, comments/tracing, and private declarations. Do not use this
-experimental interpreter as a drop-in replacement for every existing example
-yet.
+- Variable declaration and assignment.
+- Public and `PleasePrivate` top-level variable declarations.
+- `PleaseCreateFunction`, named calls, typed parameters, local scopes,
+  return values, and bounded recursion.
+- Public and private function declarations. Private functions remain callable
+  from their defining script, but are hidden from the public-export accessor.
+- `PleasePrint`, `PleaseIf` / `PleaseElse`, `PleaseWhile`,
+  `PleaseBreak`, and `PleaseContinue`.
+- Arithmetic, comparisons, unary operators, and named builtin calls.
+- Existing APIs registered by `api.load_all_apis()`.
+
+## Compatibility boundary
+
+The AST interpreter is opt-in and is not yet a drop-in replacement for the
+legacy runner. In particular, AST module loading is not implemented, so
+cross-module enforcement of `PleasePrivate` is not available yet. Typed
+execution statements, module loading, comments/tracing, throw semantics,
+logical operators, and several other legacy features still need AST support.
+
+Use `python -m polite path/to/program.polite` for the AST interpreter.
+Use `python polite_runner.py path/to/program.polite` when a script relies on
+legacy-only syntax. File access is disabled by default; pass `--allow-fs`
+only when the script needs sandboxed file access.
+
+The AST engine is not claimed to be faster than the legacy runtime. Compare
+representative workloads and profile game-like scripts before making
+performance decisions.
