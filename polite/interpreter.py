@@ -190,13 +190,30 @@ class Interpreter:
             return self.context.get(node.identifier)
         if isinstance(node, ast.Unary):
             value = self._evaluate(node.operand)
+            if node.operator == "Not":
+                if not isinstance(value, bool):
+                    raise TypeError("Operator Not requires a Yes/No value")
+                return not value
             if isinstance(value, bool):
                 raise TypeError("Unary arithmetic does not accept Yes/No")
             return -value if node.operator == "-" else +value
         if isinstance(node, ast.Binary):
             left = self._evaluate(node.left)
-            right = self._evaluate(node.right)
             op = node.operator
+            if op in ("And", "Or"):
+                if not isinstance(left, bool):
+                    raise TypeError(f"Operator {op} requires Yes/No values")
+                # Preserve short-circuit behavior: the right side is evaluated
+                # only when its value can affect the logical result.
+                if op == "And" and not left:
+                    return False
+                if op == "Or" and left:
+                    return True
+                right = self._evaluate(node.right)
+                if not isinstance(right, bool):
+                    raise TypeError(f"Operator {op} requires Yes/No values")
+                return right
+            right = self._evaluate(node.right)
             if op == "+":
                 return str(left) + str(right) if isinstance(left, str) or isinstance(right, str) else left + right
             if op == "-":
