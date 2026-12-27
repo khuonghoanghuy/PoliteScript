@@ -126,10 +126,10 @@ class Parser:
             self._expect("=")
             value = self._expression()
             if is_private and word != "PleaseLet":
-                raise ParserError("PleasePrivate can only prefix PleaseLet or PleaseCreateFunction", self.current)
+                raise ParserError("PleasePrivate can only prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
             return ast.Let(name, value, is_private) if word == "PleaseLet" else ast.SetVar(name, value)
         if is_private:
-            raise ParserError("PleasePrivate must prefix PleaseLet or PleaseCreateFunction", self.current)
+            raise ParserError("PleasePrivate must prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
         if word == "PleasePrint":
             self._advance()
             return ast.Print(self._expression())
@@ -201,7 +201,7 @@ class Parser:
                 otherwise = tuple(self._block(("PleaseEnd",)))
             self._expect("PleaseEnd")
             if not cases:
-                raise ParserError("PleaseSwitch requires at least one Case", self.current)
+                raise ParserError("PleaseSwitch requires at least one Case", self.current, self.filename)
             return ast.Switch(value, tuple(cases), otherwise)
         raise ParserError(f"Unknown statement {word!r}", self.current, self.filename)
 
@@ -265,5 +265,5 @@ def parse(source: str, filename: str = None) -> ast.Program:
     parser = Parser(tokenize(source, filename=filename), filename=filename)
     program = parser.parse()
     if parser.tokens:
-        program.span = parser._span(parser.tokens[0], parser.tokens[-2])
+        program.span = parser._span(parser.tokens[0], parser.tokens[-2] if len(parser.tokens) > 1 else parser.tokens[0])
     return program
