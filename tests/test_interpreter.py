@@ -1,6 +1,8 @@
 import unittest
 
+from api.politeErrors import PolitenessAccessError, PolitenessTypeError
 from polite.interpreter import Interpreter, RuntimeContext, run_ast
+from polite import parse
 
 
 class ASTInterpreterTests(unittest.TestCase):
@@ -44,13 +46,97 @@ class ASTInterpreterTests(unittest.TestCase):
     def test_loop_limit(self):
         context = RuntimeContext()
         interpreter = Interpreter(context, max_loop_iterations=3)
-        from polite import parse
         with self.assertRaisesRegex(RuntimeError, "iteration limit"):
             interpreter.run(parse("PleaseWhile Yes then:\nPleasePrint 1\nPleaseEnd"))
 
     def test_file_io_requires_permission(self):
         with self.assertRaises(PermissionError):
             run_ast('PleasePrint ReadFile("missing.txt")')
+
+    def test_user_function_typed_parameters_and_return(self):
+        source = (
+            "PleaseCreateFunction Add(ShouldInt(a), ShouldInt(b)):\n"
+            "PleaseReturn a + b\n"
+            "PleaseEnd\n"
+            "PleasePrint Add(20, 22)"
+        )
+        self.assertEqual(run_ast(source), ["42"])
+
+    def test_function_local_scope_and_no_return(self):
+        source = (
+            "PleaseLet outside = 10\n"
+            "PleaseCreateFunction Local(ShouldInt(value)):\n"
+            "PleaseLet inside = value + 1\n"
+            "PleaseReturn inside\n"
+            "PleaseEnd\n"
+            "PleasePrint Local(4)\n"
+            "PleasePrint outside"
+        )
+        self.assertEqual(run_ast(source), ["5", "10"])
+
+    def test_recursive_function(self):
+        source = (
+            "PleaseCreateFunction Factorial(ShouldInt(n)):\n"
+            "PleaseIf n <= 1 then:\n"
+            "PleaseReturn 1\n"
+            "PleaseEnd\n"
+            "PleaseReturn n * Factorial(n - 1)\n"
+            "PleaseEnd\n"
+            "PleasePrint Factorial(6)"
+        )
+        self.assertEqual(run_ast(source), ["720"])
+
+    def test_function_type_guard_rejects_boolean_as_int(self):
+        source = (
+            "PleaseCreateFunction NeedsInt(ShouldInt(value)):\n"
+            "PleaseReturn value\n"
+            "PleaseEnd\n"
+            "PleasePrint NeedsInt(Yes)"
+        )
+        with self.assertRaises(PolitenessTypeError):
+            run_ast(source)
+
+    def test_function_call_depth_is_bounded(self):
+        source = (
+            "PleaseCreateFunction Recurse(ShouldInt(n)):\n"
+            "PleaseReturn Recurse(n + 1)\n"
+            "PleaseEnd\n"
+            "PleasePrint Recurse(0)"
+        )
+        with self.assertRaisesRegex(RuntimeError, "call depth"):
+            run_ast(source, max_call_depth=8)
+
+    def test_private_variable_is_marked_and_not_exportable(self):
+        context = RuntimeContext()
+        run_ast(
+            "PleasePrivate PleaseLet secret = 123\n"
+            "PleaseLet visible = 456",
+            context=context,
+        )
+        self.assertEqual(context.get_public("visible"), 456)
+        with self.assertRaises(PolitenessAccessError):
+            context.get_public("secret")
+
+    def test_private_function_is_callable_locally_but_not_exportable(self):
+        context = RuntimeContext()
+        run_ast(
+            "PleasePrivate PleaseCreateFunction Internal():\n"
+            "PleaseReturn 7\n"
+            "PleaseEnd\n"
+            "PleasePrint Internal()",
+            context=context,
+        )
+        self.assertEqual(context.out, ["7"])
+        with self.assertRaises(PolitenessAccessError):
+            context.get_public_function("Internal")
+
+    def test_return_outside_function_is_rejected(self):
+        with self.assertRaisesRegex(RuntimeError, "inside a function"):
+            run_ast("PleaseReturn 1")
+
+    def test_break_outside_loop_is_rejected(self):
+        with self.assertRaisesRegex(RuntimeError, "inside a loop"):
+            run_ast("PleaseBreak")
 
 
 if __name__ == "__main__":
