@@ -17,7 +17,8 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [x] Implement inclusive integer PleaseFor loops with ascending/descending bounds and loop limits.
 - [x] Implement PleaseSwitch with ordered Case matching and an optional PleaseElse default.
 - [x] Enforce private function access across AST module boundaries.
-- [ ] Build and pass the AST compatibility acceptance suite; only then make AST execution the default.
+- [x] Build and pass an AST acceptance suite covering every repository example, file I/O round trips, typed execution, modules, tracing, throw, source spans, booleans, and control flow.
+- [ ] Complete the legacy compatibility matrix and migration/deprecation decisions; only then make AST execution the default.
 - [x] Add typed execution, sandboxed AST module loading, comments/tracing, and throw semantics to the AST.
 - [x] Add filename-aware lexer/parser diagnostics and source spans to AST nodes.
 - [x] Add `And`, `Or`, and `Not` with boolean-only operands, documented precedence, parentheses, and short-circuit evaluation.
@@ -26,7 +27,8 @@ This roadmap tracks implementation status. A task is complete only when implemen
 ## Runtime correctness and performance
 - [ ] Build an AST compatibility acceptance matrix covering every example and every documented legacy feature.
 - [ ] Identify unsupported legacy-only syntax and either implement it in AST or explicitly deprecate it with migration notes.
-- [ ] Add end-to-end compatibility tests for every existing example and legacy feature.
+- [x] Add end-to-end AST execution coverage for every existing repository example.
+- [ ] Add differential compatibility tests for every remaining documented legacy-only feature.
 - [ ] Establish v0.0.1 execution benchmarks for representative scripts.
 - [ ] Compare AST execution against the legacy runtime on identical workloads.
 - [ ] Profile representative workloads before optimizing; prioritize scope lookup, dispatch, and allocation only when measurements justify it.
