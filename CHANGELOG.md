@@ -12,6 +12,7 @@
 - Added `PleaseComment`, `PleaseTrace`, `PleaseThrow`, and `PleaseSleepMs` AST semantics.
 - Expanded AST acceptance tests to execute every repository example and verify the file I/O example round trip.
 - Added differential tests against the legacy runtime for implemented legacy constructs; both runtime paths agree across the compatibility fixtures.
+- Added numeric range bounds with `boundTo [minimum, maximum]` and explicit diagnostics for deprecated target-scope bounds and split conditional aliases.
 - Kept the legacy compatibility matrix as a separate gate before changing the default runtime.
 
 ### Migration focus
