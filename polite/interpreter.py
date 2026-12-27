@@ -262,10 +262,10 @@ class Interpreter:
 
 def run_ast(source: str, context: Optional[RuntimeContext] = None,
             max_loop_iterations: int = 100_000,
-            max_call_depth: int = 256) -> List[str]:
+            max_call_depth: int = 256, filename: Optional[str] = None) -> List[str]:
     """Parse and execute source using the AST interpreter."""
     return Interpreter(
         context,
         max_loop_iterations=max_loop_iterations,
         max_call_depth=max_call_depth,
-    ).run(parse(source))
+    ).run(parse(source, filename=filename))
