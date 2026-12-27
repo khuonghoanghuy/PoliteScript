@@ -35,6 +35,13 @@ class JSONAPITests(unittest.TestCase):
         self.assertIn("line 2", message)
         self.assertIn("column", message)
 
+    def test_parse_rejects_nonstandard_numeric_constants(self):
+        parse_json = RuntimeContext().builtins["PleaseJSONParse"]
+        for source in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(source=source):
+                with self.assertRaisesRegex(PolitenessJSONError, "not valid JSON"):
+                    parse_json(source)
+
     def test_parse_requires_string(self):
         with self.assertRaisesRegex(PolitenessJSONError, "expects a string"):
             RuntimeContext().builtins["PleaseJSONParse"](123)
@@ -73,7 +80,7 @@ class JSONAPITests(unittest.TestCase):
         )
         self.assertEqual(
             run_ast(source),
-            ['{"name": "PoliteScript", "enabled": true}'],
+            ['{"name":"PoliteScript","enabled":true}'],
         )
 
 
