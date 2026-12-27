@@ -5,9 +5,9 @@ from typing import Any, Callable, Dict, List, Optional
 
 from api import load_all_apis
 from api.politeErrors import (
-    BreakSignal, ContinueSignal, PolitenessAccessError, ReturnSignal,
+    BreakSignal, ContinueSignal, PolitenessAccessError, PolitenessThrowError, ReturnSignal, ThrowSignal,
 )
-from api.politeTypes import TypeSpec
+from api.politeTypes import TypeSpec, execute_typed, safe_execute
 from . import ast_nodes as ast
 from .parser import parse
 
@@ -86,6 +86,8 @@ class Interpreter:
             self._execute_block(program.statements)
         except ReturnSignal:
             raise RuntimeError("PleaseReturn can only be used inside a function") from None
+        except ThrowSignal as signal:
+            raise signal.error from None
         except (BreakSignal, ContinueSignal) as signal:
             raise RuntimeError(f"{type(signal).__name__} can only be used inside a loop") from None
         return self.context.out
@@ -104,6 +106,27 @@ class Interpreter:
             ctx.assign(node.name, self._evaluate(node.value))
         elif isinstance(node, ast.Print):
             ctx.out.append(str(self._evaluate(node.value)))
+        elif isinstance(node, ast.TypedExecute):
+            raw = self._evaluate(node.value)
+            value = execute_typed("", node.kind, lambda _expr: raw)
+            try:
+                ctx.assign(node.target, value)
+            except NameError:
+                ctx.define(node.target, value)
+        elif isinstance(node, ast.SafeExecute):
+            raw = self._evaluate(node.value)
+            value = safe_execute(node.kind, "", lambda _expr: raw)
+            try:
+                ctx.assign(node.target, value)
+            except NameError:
+                ctx.define(node.target, value)
+        elif isinstance(node, ast.Comment):
+            if not ctx.quiet:
+                ctx.out.append(f"[INFO] {node.message}")
+        elif isinstance(node, ast.Trace):
+            ctx.out.append(f"[TRACE] {node.message}")
+        elif isinstance(node, ast.Throw):
+            raise ThrowSignal(PolitenessThrowError(str(self._evaluate(node.value))))
         elif isinstance(node, ast.Return):
             raise ReturnSignal(self._evaluate(node.value) if node.value is not None else None)
         elif isinstance(node, ast.Break):
