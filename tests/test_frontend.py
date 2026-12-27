@@ -12,7 +12,7 @@ class LexerTests(unittest.TestCase):
         ])
 
     def test_string_escapes_and_comments(self):
-        tokens = tokenize('PleasePrint "line\nnext" # ignored')
+        tokens = tokenize('PleasePrint "line\\nnext" # ignored')
         self.assertEqual(tokens[1].value, "line\nnext")
 
     def test_tracks_line_and_column(self):
