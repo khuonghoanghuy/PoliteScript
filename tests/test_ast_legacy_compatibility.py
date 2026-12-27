@@ -47,6 +47,15 @@ class ASTLegacyCompatibilityTests(unittest.TestCase):
         )
         self.assertEqual(self.run_ast_in(source), self.run_legacy(source))
 
+    def test_numeric_range_bounds_match(self):
+        source = (
+            "PleaseLet score = 150 boundTo [0, 100]\n"
+            "PleasePrint score\n"
+            "PleaseSet score = -10\n"
+            "PleasePrint score"
+        )
+        self.assertEqual(self.run_ast_in(source), self.run_legacy(source))
+
     def test_typed_and_safe_execution_match(self):
         source = (
             'PleaseExecuteInt "42" into parsed\n'
