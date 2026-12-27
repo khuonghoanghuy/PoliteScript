@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.0.2-dev
+## v0.0.2
 
 ### Added
 - Added a dedicated lexer with token kinds, escaped string handling, comments, and source line/column locations.
@@ -14,7 +14,7 @@
 - No runtime speedup is claimed yet. The benchmark currently measures frontend lexing/parsing, not full program execution.
 - AST interpreter integration, runtime profiling, and end-to-end performance comparisons remain future work.
 
-## v0.0.1 Pre-release
+## v0.0.1
 
 ### Fixed
 - Corrected duplicate function-call parsing code in the runtime.
