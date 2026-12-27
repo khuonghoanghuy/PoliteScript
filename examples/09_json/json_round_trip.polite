@@ -1,0 +1,3 @@
+PleaseLet raw = "{\"name\": \"PoliteScript\", \"active\": true, \"version\": 0.7}"
+PleaseLet data = PleaseJSONParse(raw)
+PleasePrint PleaseJSONStringify(data)

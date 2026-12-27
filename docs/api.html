@@ -9,7 +9,7 @@
   <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
 </header>
 <div class="layout page-layout"><main>
-<section class="hero page-hero"><div class="eyebrow">REFERENCE · v0.0.6-dev</div><h1>Built-in API</h1><p class="hero-copy">Search the functions currently registered by PoliteScript's API modules, with parameter signatures and short descriptions.</p><div class="hero-actions"><a class="button secondary" href="index.html">← Back to documentation</a></div></section>
+<section class="hero page-hero"><div class="eyebrow">REFERENCE · v0.0.7-dev</div><h1>Built-in API</h1><p class="hero-copy">Search the functions currently registered by PoliteScript's API modules, with parameter signatures and short descriptions.</p><div class="hero-actions"><a class="button secondary" href="index.html">← Back to documentation</a></div></section>
 <section class="section" id="api-reference">
         <div class="section-heading"><div><div class="eyebrow">REFERENCE</div><h2>Built-in API</h2></div><span class="section-index">04</span></div>
         <p class="muted">Built-ins registered by the current API modules. Call them by name from PoliteScript expressions.</p>
@@ -45,6 +45,10 @@
             <article class="api-card" data-search="fileexists file exists"><code>FileExists(rel)</code><p>Check for a file inside the script sandbox. Returns false when file access is disabled.</p></article>
             <article class="api-card" data-search="readfile read file"><code>ReadFile(rel)</code><p>Read UTF-8 text from the sandbox. Requires filesystem permission.</p></article>
             <article class="api-card" data-search="writefile write save file"><code>WriteFile(rel, text)</code><p>Write UTF-8 text inside the sandbox. Requires filesystem permission.</p></article>
+          </div></div>
+          <div class="api-group"><div class="api-group-title"><span class="api-symbol blue">{ }</span><div><h3>JSON</h3><p class="muted small">api/politeJSON.py</p></div></div><div class="api-grid">
+            <article class="api-card" data-search="json parse decode object array"><code>PleaseJSONParse(text)</code><p>Parse a JSON string into PoliteScript-compatible values (objects, arrays, strings, numbers, booleans, and null). Invalid input raises a line- and column-aware JSON error.</p></article>
+            <article class="api-card" data-search="json stringify serialize encode"><code>PleaseJSONStringify(value)</code><p>Serialize a JSON-compatible value to compact JSON text. Unicode is preserved; non-finite numbers and unsupported values raise a helpful JSON error.</p></article>
           </div></div>
           <div class="api-group"><div class="api-group-title"><span class="api-symbol green">✓</span><div><h3>Types and safe conversions</h3><p class="muted small">api/politeTypes.py</p></div></div><div class="api-grid">
             <article class="api-card" data-search="issafe safe value"><code>IsSafe(v)</code><p>Check whether a value is a successful safe conversion result.</p></article>
