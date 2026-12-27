@@ -1,0 +1,7 @@
+# Typed parameters reject values of the wrong type
+PleaseCreateFunction AddScores(ShouldInt(first), ShouldInt(second)):
+    PleaseReturn first + second
+Please End
+
+PleaseLet total = AddScores(12, 18)
+PleasePrint "Combined score: " + total

@@ -1,0 +1,11 @@
+# Variables and expressions
+PleaseLet language = "PoliteScript"
+PleaseLet major = 0
+PleaseLet minor = 0
+PleaseLet patch = 2
+
+PleasePrint "Language: " + language
+PleasePrint "Version: " + major + "." + minor + "." + patch
+
+PleaseSet patch = patch + 1
+PleasePrint "Next patch version: " + major + "." + minor + "." + patch

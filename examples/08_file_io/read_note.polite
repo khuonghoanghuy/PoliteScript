@@ -1,0 +1,7 @@
+# Run with --allow-fs after write_note.polite.
+Please If FileExists("polite_note.txt") then:
+    PleaseLet note = ReadFile("polite_note.txt")
+    PleasePrint note
+Please Else then:
+    PleasePrint "No note found. Run write_note.polite first."
+Please End

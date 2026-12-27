@@ -1,0 +1,11 @@
+# Arithmetic operators and precedence
+PleaseLet first = 18
+PleaseLet second = 6
+
+PleasePrint "Addition: " + (first + second)
+PleasePrint "Subtraction: " + (first - second)
+PleasePrint "Multiplication: " + (first * second)
+PleasePrint "Division: " + (first / second)
+PleasePrint "Remainder: " + (first % 5)
+PleasePrint "Precedence: " + (2 + 3 * 4)
+PleasePrint "Grouped expression: " + ((2 + 3) * 4)

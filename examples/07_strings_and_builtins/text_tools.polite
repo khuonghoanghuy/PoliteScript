@@ -1,0 +1,9 @@
+# String helpers and nested function calls
+PleaseLet phrase = "politescript is polite"
+PleaseLet loud = Upper(phrase)
+PleaseLet quiet = Lower("HELLO AGAIN")
+
+PleasePrint loud
+PleasePrint quiet
+PleasePrint "Character count: " + Len(phrase)
+PleasePrint "Nested call: " + Upper(Lower("NESTED CALL"))

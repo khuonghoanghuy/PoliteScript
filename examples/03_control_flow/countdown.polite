@@ -1,0 +1,16 @@
+# While loop, continue, and break
+PleaseLet number = 5
+
+PleaseWhile number > 0 then:
+    PleaseSet number = number - 1
+    Please If number == 2 then:
+        PleaseComment "Skipping 2"
+        PleaseContinue
+    Please End
+    PleasePrint number
+    Please If number == 1 then:
+        PleaseBreak
+    Please End
+Please End
+
+PleasePrint "Countdown complete."
