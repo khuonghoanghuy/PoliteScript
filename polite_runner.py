@@ -476,15 +476,20 @@ def run_politelang(source: str, api: Optional[RuntimeAPI] = None) -> List[str]:
 
 
 if __name__ == "__main__":
-    allow_fs = "--allow-fs" in sys.argv
-    quiet = "--quiet" in sys.argv
-    paths = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--legacy" not in sys.argv[1:]:
+        from polite.__main__ import main as ast_main
+        raise SystemExit(ast_main(sys.argv[1:]))
+
+    legacy_args = [arg for arg in sys.argv[1:] if arg != "--legacy"]
+    allow_fs = "--allow-fs" in legacy_args
+    quiet = "--quiet" in legacy_args
+    paths = [arg for arg in legacy_args if not arg.startswith("--")]
     if paths and Path(paths[0]).exists():
         target = Path(paths[0]).resolve()
         source = target.read_text(encoding="utf-8")
         root = target.parent
     else:
-        source = 'PleasePrint "PoliteLang ready!"'
+        source = 'PleasePrint "PoliteScript Legacy runtime ready!"'
         root = Path.cwd()
 
     api = RuntimeAPI(quiet=quiet, permissions=Permissions(allow_fs=allow_fs, sandbox_root=root))
