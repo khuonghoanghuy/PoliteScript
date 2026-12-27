@@ -29,7 +29,7 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Add end-to-end compatibility tests for every existing example and legacy feature.
 - [ ] Establish v0.0.1 execution benchmarks for representative scripts.
 - [ ] Compare AST execution against the legacy runtime on identical workloads.
-- [ ] Profile game-like workloads before optimizing; prioritize scope lookup, dispatch, and allocation only when measurements justify it.
+- [ ] Profile representative workloads before optimizing; prioritize scope lookup, dispatch, and allocation only when measurements justify it.
 - [ ] Add safe compiled-program caching where source and permissions are accounted for.
 - [ ] Add execution-time, recursion, nesting, and memory limits.
 - [ ] Add filename, line, and column information to runtime errors.
@@ -55,8 +55,6 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Document every builtin registered by the api modules.
 - [ ] Add PleaseJSON parse/serialize helpers with useful errors.
 - [ ] Add list helpers and typed-list behavior, including the proposed PleaseList ShouldInt.
-- [ ] Add sprite-sheet loading API if still in scope.
-
 
 ## Documentation and release
 - [ ] Add syntax and builtin API references.
