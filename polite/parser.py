@@ -130,6 +130,11 @@ class Parser:
             return ast.Let(name, value, is_private) if word == "PleaseLet" else ast.SetVar(name, value)
         if is_private:
             raise ParserError("PleasePrivate must prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
+        if word == "PleaseGetModule":
+            self._advance()
+            path = self._expect_string()
+            self._expect("as")
+            return ast.ModuleImport(path, self._expect_ident())
         if word in ("PleaseExecuteInt", "PleaseExecuteFloat", "PleaseExecuteString"):
             kind = word[len("PleaseExecute"):]
             self._advance()
@@ -226,6 +231,11 @@ class Parser:
                 raise ParserError("PleaseSwitch requires at least one Case", self.current, self.filename)
             return ast.Switch(value, tuple(cases), otherwise)
         raise ParserError(f"Unknown statement {word!r}", self.current, self.filename)
+
+    def _expect_string(self) -> str:
+        if self.current.kind != "STRING":
+            raise ParserError("Expected a quoted module path", self.current, self.filename)
+        return self._advance().value
 
     def _expect_ident(self) -> str:
         if self.current.kind != "IDENT":
