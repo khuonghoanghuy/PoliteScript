@@ -130,6 +130,28 @@ class Parser:
             return ast.Let(name, value, is_private) if word == "PleaseLet" else ast.SetVar(name, value)
         if is_private:
             raise ParserError("PleasePrivate must prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
+        if word in ("PleaseExecuteInt", "PleaseExecuteFloat", "PleaseExecuteString"):
+            kind = word[len("PleaseExecute"):]
+            self._advance()
+            value = self._expression()
+            self._expect("into")
+            return ast.TypedExecute(kind, value, self._expect_ident())
+        if word in ("PleaseSafeExecuteInt", "PleaseSafeExecuteFloat", "PleaseSafeExecuteString", "PleaseSafeExecuteDynamic"):
+            kind = word[len("PleaseSafeExecute"):]
+            self._advance()
+            value = self._expression()
+            self._expect("into")
+            return ast.SafeExecute(kind, value, self._expect_ident())
+        if word in ("PleaseComment", "PleaseTrace"):
+            self._advance()
+            parts = []
+            while self.current.kind not in ("NEWLINE", "EOF"):
+                parts.append(self._advance())
+            message = parts[0].value if len(parts) == 1 and parts[0].kind == "STRING" else " ".join(part.value for part in parts)
+            return ast.Comment(message) if word == "PleaseComment" else ast.Trace(message)
+        if word == "PleaseThrow":
+            self._advance()
+            return ast.Throw(self._expression())
         if word == "PleasePrint":
             self._advance()
             return ast.Print(self._expression())
