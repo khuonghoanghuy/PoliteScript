@@ -1,4 +1,4 @@
-# PoliteLang TODO
+# PoliteScript TODO
 
 This roadmap tracks implementation status. A task is complete only when implemented and covered by tests.
 
@@ -13,6 +13,9 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [x] Add AST execution tests for variables, arithmetic, builtins, conditionals, loops, break/continue, and loop limits.
 - [x] Add user-defined functions, typed parameters, calls, return scopes, and bounded recursion.
 - [x] Add PleasePrivate declarations and guarded public-export accessors.
+- [x] Use PleaseIf, PleaseIfElse, PleaseElse, and PleaseEnd for conditional chains.
+- [x] Implement inclusive integer PleaseFor loops with ascending/descending bounds and loop limits.
+- [x] Implement PleaseSwitch with ordered Case matching and an optional PleaseElse default.
 - [ ] Enforce private access across AST modules when module loading is implemented.
 - [ ] Make AST execution the default only after compatibility acceptance tests pass.
 - [ ] Add typed execution, module loading, comments/tracing, and throw semantics to the AST.
@@ -31,8 +34,6 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Remove the legacy execution engine only after feature parity and migration tests pass.
 
 ## Language features
-- [ ] Implement PleaseFor and define iteration semantics.
-- [ ] Implement PleaseSwitchOf, typed cases, and optional default.
 - [ ] Define collection/list syntax and operations.
 - [ ] Define function defaults and optional arguments.
 - [ ] Review string escaping and multiline strings for compatibility.
@@ -54,8 +55,8 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Add list helpers and typed-list behavior, including the proposed PleaseList ShouldInt.
 - [ ] Add sprite-sheet loading API if still in scope.
 
-## Pygame and game loop
-- [ ] Decide whether Pygame is optional or a core dependency.
+## Optional Pygame addon and game loop
+- [ ] Design a stable addon interface without making Pygame a core dependency.
 - [ ] Design beginner-friendly Create / Update / Draw functions.
 - [ ] Implement a configurable game loop targeting 30 FPS.
 - [ ] Separate update timing, rendering, and input handling.
