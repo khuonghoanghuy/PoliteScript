@@ -1,0 +1,41 @@
+"""Run PoliteLang source with the AST interpreter: python -m polite file.polite."""
+import argparse
+from pathlib import Path
+import sys
+
+from .interpreter import Permissions, RuntimeContext, run_ast
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Run a PoliteLang program with the AST interpreter.")
+    parser.add_argument("file", nargs="?", help="Path to a .polite script")
+    parser.add_argument("--allow-fs", action="store_true", help="Allow sandboxed file I/O")
+    parser.add_argument("--quiet", action="store_true", help="Suppress informational output")
+    args = parser.parse_args(argv)
+
+    if args.file:
+        target = Path(args.file).resolve()
+        if not target.is_file():
+            parser.error("script file does not exist: " + args.file)
+        source = target.read_text(encoding="utf-8")
+        root = target.parent
+    else:
+        source = 'PleasePrint "PoliteLang AST interpreter ready!"'
+        root = Path.cwd()
+
+    context = RuntimeContext(
+        quiet=args.quiet,
+        permissions=Permissions(allow_fs=args.allow_fs, sandbox_root=root),
+    )
+    try:
+        output = run_ast(source, context)
+    except Exception as exc:
+        print(f"PoliteLang error: {exc}", file=sys.stderr)
+        return 1
+    if output:
+        print("\\n".join(output))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
