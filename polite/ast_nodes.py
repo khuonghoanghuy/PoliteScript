@@ -130,3 +130,32 @@ class Switch(Node):
     value: Any
     cases: Tuple[Case, ...]
     otherwise: Tuple[Any, ...] = ()
+
+
+@dataclass
+class TypedExecute(Node):
+    kind: str
+    value: Any
+    target: str
+
+
+@dataclass
+class SafeExecute(Node):
+    kind: str
+    value: Any
+    target: str
+
+
+@dataclass
+class Comment(Node):
+    message: str
+
+
+@dataclass
+class Trace(Node):
+    message: str
+
+
+@dataclass
+class Throw(Node):
+    value: Any
