@@ -277,6 +277,19 @@ class ASTInterpreterTests(unittest.TestCase):
         )
         self.assertEqual(run_ast(source), ["100.0", "0.0"])
 
+    def test_bound_rules_are_isolated_between_function_scopes(self):
+        source = (
+            "PleaseLet value = 5 boundTo [0, 10]\n"
+            "PleaseCreateFunction LocalValue():\n"
+            "PleaseLet value = 50 boundTo [0, 100]\n"
+            "PleaseReturn value\n"
+            "PleaseEnd\n"
+            "PleasePrint LocalValue()\n"
+            "PleaseSet value = 20\n"
+            "PleasePrint value"
+        )
+        self.assertEqual(run_ast(source), ["50.0", "10.0"])
+
     def test_sleep_statement_accepts_zero_milliseconds(self):
         self.assertEqual(run_ast("PleaseSleepMs 0\nPleasePrint \"awake\""), ["awake"])
 
