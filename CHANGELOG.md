@@ -11,6 +11,9 @@
 
 ### Notes
 - Switch executes only the first matching case; there is no fall-through.
+- Added a complete AST-compatible control-flow example and refreshed older examples to use the current `PleaseIf`, `PleaseIfElse`, `PleaseElse`, and `PleaseEnd` spellings.
+- Preserved the legacy `ShoulDDynamic` type-guard alias in the AST parser.
+- Preserved a top-level variable's private-export status when `PleaseFor` reuses its name.
 - Python remains the implementation language/runtime host. PoliteScript's syntax and semantics are independently designed.
 
 ## v0.0.3-dev
