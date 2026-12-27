@@ -261,6 +261,9 @@ class ASTInterpreterTests(unittest.TestCase):
             with self.assertRaisesRegex(PermissionError, "escapes sandbox"):
                 run_ast('PleaseGetModule "../outside.polite" as Outside', context=context)
 
+    def test_sleep_statement_accepts_zero_milliseconds(self):
+        self.assertEqual(run_ast("PleaseSleepMs 0\nPleasePrint \"awake\""), ["awake"])
+
     def test_throw_semantics(self):
         with self.assertRaisesRegex(RuntimeError, r"\[RuntimeError\] stop now"):
             run_ast('PleaseThrow "stop now"')
