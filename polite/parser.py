@@ -1,0 +1,169 @@
+"""Recursive-descent statement parser and Pratt expression parser."""
+from typing import List, Optional, Sequence, Tuple
+
+from . import ast_nodes as ast
+from .lexer import LexerError, Token, tokenize
+
+
+class ParserError(SyntaxError):
+    def __init__(self, message: str, token: Token):
+        super().__init__(f"{message} at line {token.line}, column {token.column}")
+        self.line = token.line
+        self.column = token.column
+
+
+class Parser:
+    _PRECEDENCE = {
+        "==": 10, "!=": 10, ">": 10, "<": 10, ">=": 10, "<=": 10,
+        "+": 20, "-": 20,
+        "*": 30, "/": 30, "%": 30,
+    }
+
+    def __init__(self, tokens: Sequence[Token]):
+        self.tokens = tokens
+        self.index = 0
+
+    @property
+    def current(self) -> Token:
+        return self.tokens[self.index]
+
+    def _advance(self) -> Token:
+        token = self.current
+        if token.kind != "EOF":
+            self.index += 1
+        return token
+
+    def _check(self, value: str) -> bool:
+        return self.current.value == value
+
+    def _match(self, value: str) -> bool:
+        if self._check(value):
+            self._advance()
+            return True
+        return False
+
+    def _expect(self, value: str) -> Token:
+        if not self._check(value):
+            raise ParserError(f"Expected {value!r}, got {self.current.value!r}", self.current)
+        return self._advance()
+
+    def _skip_newlines(self) -> None:
+        while self.current.kind == "NEWLINE":
+            self._advance()
+
+    def parse(self) -> ast.Program:
+        statements = self._block(stop_words=())
+        self._expect("")
+        return ast.Program(tuple(statements))
+
+    def _block(self, stop_words: Sequence[str]) -> List[object]:
+        statements = []
+        self._skip_newlines()
+        while self.current.kind != "EOF" and self.current.value not in stop_words:
+            statements.append(self._statement())
+            if self.current.kind == "NEWLINE":
+                self._skip_newlines()
+            elif self.current.kind != "EOF" and self.current.value not in stop_words:
+                raise ParserError("Expected a new line", self.current)
+        return statements
+
+    def _statement(self):
+        word = self.current.value
+        if word in ("PleaseLet", "PleaseSet"):
+            self._advance()
+            name = self._expect_ident()
+            self._expect("=")
+            value = self._expression()
+            return ast.Let(name, value) if word == "PleaseLet" else ast.SetVar(name, value)
+        if word == "PleasePrint":
+            self._advance()
+            return ast.Print(self._expression())
+        if word == "PleaseReturn":
+            self._advance()
+            if self.current.kind in ("NEWLINE", "EOF"):
+                return ast.Return()
+            return ast.Return(self._expression())
+        if word == "PleaseBreak":
+            self._advance()
+            return ast.Break()
+        if word == "PleaseContinue":
+            self._advance()
+            return ast.Continue()
+        if word in ("PleaseIf", "Please"):
+            if word == "Please":
+                self._advance()
+                self._expect("If")
+            else:
+                self._advance()
+            condition = self._expression()
+            self._expect("then")
+            self._expect(":")
+            self._skip_newlines()
+            body = self._block(("PleaseElse", "PleaseEnd"))
+            otherwise = []
+            if self._match("PleaseElse"):
+                self._expect("then")
+                self._expect(":")
+                self._skip_newlines()
+                otherwise = self._block(("PleaseEnd",))
+            self._expect("PleaseEnd")
+            return ast.If(condition, tuple(body), tuple(otherwise))
+        if word == "PleaseWhile":
+            self._advance()
+            condition = self._expression()
+            self._expect("then")
+            self._expect(":")
+            self._skip_newlines()
+            body = self._block(("PleaseEnd",))
+            self._expect("PleaseEnd")
+            return ast.While(condition, tuple(body))
+        raise ParserError(f"Unknown statement {word!r}", self.current)
+
+    def _expect_ident(self) -> str:
+        if self.current.kind != "IDENT":
+            raise ParserError("Expected an identifier", self.current)
+        return self._advance().value
+
+    def _expression(self, min_precedence: int = 0):
+        token = self._advance()
+        if token.kind == "INT":
+            left = ast.Literal(int(token.value))
+        elif token.kind == "FLOAT":
+            left = ast.Literal(float(token.value))
+        elif token.kind == "STRING":
+            left = ast.Literal(token.value)
+        elif token.kind == "IDENT" and token.value in ("Yes", "No"):
+            left = ast.Literal(token.value == "Yes")
+        elif token.kind == "IDENT":
+            left = ast.Name(token.value)
+        elif token.value in ("-", "+"):
+            left = ast.Unary(token.value, self._expression(40))
+        elif token.value == "(":
+            left = self._expression()
+            self._expect(")")
+        else:
+            raise ParserError("Expected an expression", token)
+
+        while True:
+            if self._match("("):
+                args = []
+                if not self._check(")"):
+                    while True:
+                        args.append(self._expression())
+                        if not self._match(","):
+                            break
+                self._expect(")")
+                left = ast.Call(left, tuple(args))
+                continue
+            op = self.current.value
+            precedence = self._PRECEDENCE.get(op, -1)
+            if precedence < min_precedence:
+                break
+            self._advance()
+            right = self._expression(precedence + 1)
+            left = ast.Binary(left, op, right)
+        return left
+
+
+def parse(source: str) -> ast.Program:
+    return Parser(tokenize(source)).parse()
