@@ -33,7 +33,7 @@ def main(argv=None) -> int:
         print(f"PoliteScript error: {exc}", file=sys.stderr)
         return 1
     if output:
-        print("\\n".join(output))
+        print("\n".join(output))
     return 0
 
 
