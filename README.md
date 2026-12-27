@@ -28,4 +28,4 @@ python benchmarks/bench_interpreter.py
 
 The AST interpreter is the target runtime. The legacy runner remains temporarily available while compatibility acceptance tests and feature parity are completed. See [TODO.md](TODO.md) for the migration checklist.
 
-**Current version:** `0.0.5-dev` · **License:** MIT
+**Current version:** `0.0.6-dev` · **License:** MIT
