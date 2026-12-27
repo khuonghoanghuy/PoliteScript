@@ -9,7 +9,7 @@
   <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
 </header>
 <div class="layout page-layout"><main>
-<section class="hero page-hero"><div class="eyebrow">REFERENCE · v0.0.4-dev</div><h1>Built-in API</h1><p class="hero-copy">Search the functions currently registered by PoliteScript's API modules, with parameter signatures and short descriptions.</p><div class="hero-actions"><a class="button secondary" href="index.html">← Back to documentation</a></div></section>
+<section class="hero page-hero"><div class="eyebrow">REFERENCE · v0.0.6-dev</div><h1>Built-in API</h1><p class="hero-copy">Search the functions currently registered by PoliteScript's API modules, with parameter signatures and short descriptions.</p><div class="hero-actions"><a class="button secondary" href="index.html">← Back to documentation</a></div></section>
 <section class="section" id="api-reference">
         <div class="section-heading"><div><div class="eyebrow">REFERENCE</div><h2>Built-in API</h2></div><span class="section-index">04</span></div>
         <p class="muted">Built-ins registered by the current API modules. Call them by name from PoliteScript expressions.</p>
@@ -56,7 +56,7 @@
           </div></div>
         </div>
         <p class="empty-state" id="api-empty" hidden>No matching functions found.</p>
-        <div class="note"><strong>Filesystem safety:</strong> <code>ReadFile</code> and <code>WriteFile</code> require <code>--allow-fs</code> in the CLI. Resolved paths are confined to the script sandbox. Availability may differ between the legacy runtime and AST runtime as compatibility work continues.</div>
+        <div class="note"><strong>Filesystem safety:</strong> <code>ReadFile</code> and <code>WriteFile</code> require <code>--allow-fs</code> in the CLI. Resolved paths are confined to the script sandbox. The AST acceptance suite exercises these APIs across all checked-in examples.</div>
       </section>
 
       <section class="section" id="types">
@@ -76,5 +76,6 @@
       </section>
 
       
+<section class="section" id="ast-statements"><div class="section-heading"><div><div class="eyebrow">LANGUAGE STATEMENTS</div><h2>AST runtime statements</h2></div><span class="section-index">06</span></div><div class="type-table"><div><code>PleaseExecuteInt expr into name</code><span>Evaluate an expression and convert it to an integer.</span></div><div><code>PleaseExecuteFloat expr into name</code><span>Evaluate an expression and convert it to a float.</span></div><div><code>PleaseExecuteString expr into name</code><span>Evaluate an expression and convert it to a string.</span></div><div><code>PleaseSafeExecuteInt/Float/String/Dynamic</code><span>Store a SafeValue that can be inspected with IsSafe, UnwrapSafe, and SafeError.</span></div><div><code>PleaseGetModule "path.polite" as Alias</code><span>Load a sandbox-confined AST module.</span></div><div><code>PleaseRunModule(Alias, "Function", args...)</code><span>Call a public function exported by a loaded module. Private functions cannot be called across module boundaries.</span></div><div><code>PleaseComment message</code><span>Append an informational message unless quiet mode is enabled.</span></div><div><code>PleaseTrace message</code><span>Append a trace message to program output.</span></div><div><code>PleaseThrow expr</code><span>Raise a PoliteScript runtime error with the evaluated message.</span></div></div><p class="muted small">AST frontend diagnostics include filename, line, and column. Parsed AST nodes retain source spans for statements and expressions.</p></section>
 <footer><span>PoliteScript · API reference</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></footer>
 </main></div></body></html>
