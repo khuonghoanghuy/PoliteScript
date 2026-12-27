@@ -99,7 +99,7 @@ class ASTInterpreterTests(unittest.TestCase):
             "PleaseBreak\n"
             "PleaseEnd\n"
             "PleaseWhile Yes then:\n"
-            "Bad()\n"
+            "PleasePrint Bad()\n"
             "PleaseEnd"
         )
         with self.assertRaisesRegex(RuntimeError, "function boundary"):
