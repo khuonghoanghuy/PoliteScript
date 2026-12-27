@@ -6,10 +6,12 @@ from .lexer import Token, tokenize
 
 
 class ParserError(SyntaxError):
-    def __init__(self, message: str, token: Token):
-        super().__init__(f"{message} at line {token.line}, column {token.column}")
+    def __init__(self, message: str, token: Token, filename: str = None):
+        location = f"{filename}:" if filename else ""
+        super().__init__(f"{location}{token.line}:{token.column}: {message}")
         self.line = token.line
         self.column = token.column
+        self.filename = filename
 
 
 class Parser:
@@ -28,8 +30,9 @@ class Parser:
         "ShoulDDynamic": "Dynamic",
     }
 
-    def __init__(self, tokens: Sequence[Token]):
+    def __init__(self, tokens: Sequence[Token], filename: str = None):
         self.tokens = tokens
+        self.filename = filename
         self.index = 0
 
     @property
@@ -53,7 +56,7 @@ class Parser:
 
     def _expect(self, value: str) -> Token:
         if not self._check(value):
-            raise ParserError(f"Expected {value!r}, got {self.current.value!r}", self.current)
+            raise ParserError(f"Expected {value!r}, got {self.current.value!r}", self.current, self.filename)
         return self._advance()
 
     def _skip_newlines(self) -> None:
@@ -65,15 +68,22 @@ class Parser:
         self._expect("")
         return ast.Program(tuple(statements))
 
+    def _span(self, start: Token, end: Token) -> ast.SourceSpan:
+        return ast.SourceSpan(self.filename, start.line, start.column, end.end_line or end.line, end.end_column or end.column)
+
     def _block(self, stop_words: Sequence[str]) -> List[object]:
         statements = []
         self._skip_newlines()
         while self.current.kind != "EOF" and self.current.value not in stop_words:
-            statements.append(self._statement())
+            start = self.current
+            statement = self._statement()
+            end = self.tokens[max(0, self.index - 1)]
+            statement.span = self._span(start, end)
+            statements.append(statement)
             if self.current.kind == "NEWLINE":
                 self._skip_newlines()
             elif self.current.kind != "EOF" and self.current.value not in stop_words:
-                raise ParserError("Expected a new line", self.current)
+                raise ParserError("Expected a new line", self.current, self.filename)
         return statements
 
     def _header_end(self) -> None:
@@ -193,14 +203,21 @@ class Parser:
             if not cases:
                 raise ParserError("PleaseSwitch requires at least one Case", self.current)
             return ast.Switch(value, tuple(cases), otherwise)
-        raise ParserError(f"Unknown statement {word!r}", self.current)
+        raise ParserError(f"Unknown statement {word!r}", self.current, self.filename)
 
     def _expect_ident(self) -> str:
         if self.current.kind != "IDENT":
-            raise ParserError("Expected an identifier", self.current)
+            raise ParserError("Expected an identifier", self.current, self.filename)
         return self._advance().value
 
     def _expression(self, min_precedence: int = 0):
+        start = self.current
+        node = self._parse_expression(min_precedence)
+        end = self.tokens[max(0, self.index - 1)]
+        node.span = self._span(start, end)
+        return node
+
+    def _parse_expression(self, min_precedence: int = 0):
         token = self._advance()
         if token.kind == "INT":
             left = ast.Literal(int(token.value))
@@ -221,7 +238,7 @@ class Parser:
             left = self._expression()
             self._expect(")")
         else:
-            raise ParserError("Expected an expression", token)
+            raise ParserError("Expected an expression", token, self.filename)
 
         while True:
             if self._match("("):
@@ -244,5 +261,9 @@ class Parser:
         return left
 
 
-def parse(source: str) -> ast.Program:
-    return Parser(tokenize(source)).parse()
+def parse(source: str, filename: str = None) -> ast.Program:
+    parser = Parser(tokenize(source, filename=filename), filename=filename)
+    program = parser.parse()
+    if parser.tokens:
+        program.span = parser._span(parser.tokens[0], parser.tokens[-2])
+    return program
