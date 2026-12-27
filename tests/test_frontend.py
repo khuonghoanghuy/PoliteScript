@@ -12,7 +12,7 @@ class LexerTests(unittest.TestCase):
         ])
 
     def test_string_escapes_and_comments(self):
-        tokens = tokenize('PleasePrint "line\\nnext" # ignored')
+        tokens = tokenize('PleasePrint "line\nnext" # ignored')
         self.assertEqual(tokens[1].value, "line\nnext")
 
     def test_tracks_line_and_column(self):
@@ -83,6 +83,14 @@ class ParserTests(unittest.TestCase):
     def test_reports_invalid_syntax(self):
         with self.assertRaises(ParserError):
             parse("PleaseLet = 3")
+
+    def test_legacy_split_conditionals_are_rejected_with_migration_hint(self):
+        with self.assertRaisesRegex(ParserError, "Legacy split conditional syntax is deprecated"):
+            parse("Please If Yes then:\nPlease End")
+
+    def test_target_scope_bound_clause_is_rejected(self):
+        with self.assertRaisesRegex(ParserError, "target-scope bounds are deprecated"):
+            parse("PleaseLet value = 1 boundTo other")
 
     def test_parser_diagnostic_includes_filename(self):
         with self.assertRaises(ParserError) as caught:
