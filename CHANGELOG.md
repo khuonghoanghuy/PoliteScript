@@ -57,4 +57,4 @@
 
 ### Notes
 - This is an early pre-release. Language features listed as planned in TODO.md are not implied to be implemented.
-- Pygame integration, PleaseFor, PleaseSwitch, JSON helpers, and typed list/sprite-sheet APIs remain outside this release.
+- Optional Pygame integration, JSON helpers, and typed list/sprite-sheet APIs remain outside this release.
