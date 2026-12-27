@@ -31,4 +31,7 @@ File paths are resolved relative to the example file's directory. File access is
 | `07_strings_and_builtins/` | String helpers and nested calls |
 | `08_file_io/` | Sandboxed file operations |
 
-These examples target the current `polite_runner.py` runtime. The newer Lexer/Parser/AST frontend is currently a separate, opt-in API and does not execute these scripts yet.
+These examples currently target the compatibility runtime in `polite_runner.py`.
+The AST interpreter now supports user-defined functions and private declarations,
+but its grammar and builtin coverage are still a subset of the legacy runtime.
+Do not assume every example runs unchanged through `python -m polite` yet.
