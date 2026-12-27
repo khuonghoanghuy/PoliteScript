@@ -159,3 +159,9 @@ class Trace(Node):
 @dataclass
 class Throw(Node):
     value: Any
+
+
+@dataclass
+class ModuleImport(Node):
+    path: str
+    alias: str
