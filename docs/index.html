@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131a">
+  <meta name="description" content="PoliteScript language guide, API reference, and examples.">
+  <title>PoliteScript Documentation</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="PoliteScript home"><span class="brand-mark">P</span><span>PoliteScript</span></a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="#guide">Guide</a><a href="#api">API</a><a href="#examples">Examples</a>
+      <a class="github-link" href="https://github.com/khuonghoanghuy/PoliteScript" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+    <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
+  </header>
+
+  <div class="layout" id="home">
+    <aside class="sidebar">
+      <div class="side-label">DOCUMENTATION</div>
+      <a class="side-link active" href="#home">Overview</a>
+      <a class="side-link" href="#getting-started">Getting started</a>
+      <a class="side-link" href="#guide">Language guide</a>
+      <a class="side-link" href="#runtime">Runtime notes</a>
+      <div class="side-label">REFERENCE</div>
+      <a class="side-link" href="#api">Built-in API</a>
+      <a class="side-link" href="#types">Type guards</a>
+      <a class="side-link" href="#examples">Examples</a>
+      <a class="side-link" href="#project">Project</a>
+      <div class="sidebar-version"><span class="status-dot"></span> v0.0.4-dev</div>
+    </aside>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><span class="status-dot"></span> CURRENT DEVELOPMENT VERSION · 0.0.4-DEV</div>
+        <h1>PoliteScript</h1>
+        <p class="hero-copy">A general-purpose scripting language with its own syntax and semantics. Python powers the implementation, while the language itself has an independent design.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#getting-started">Get started <span>→</span></a>
+          <a class="button secondary" href="https://github.com/khuonghoanghuy/PoliteScript" target="_blank" rel="noreferrer">View repository ↗</a>
+        </div>
+        <div class="hero-code">
+          <div class="code-head"><span><i></i><i></i><i></i></span><span>hello_world.polite</span><button class="copy-button" type="button">Copy</button></div>
+          <pre><code><span class="comment"># Your first PoliteScript program</span>
+<span class="keyword">PleasePrint</span> <span class="string">"Hello, World!"</span>
+<span class="keyword">PleasePrint</span> <span class="string">"Welcome to PoliteScript."</span></code></pre>
+        </div>
+      </section>
+
+      <section class="section" id="getting-started">
+        <div class="section-heading"><div><div class="eyebrow">START HERE</div><h2>Getting started</h2></div><span class="section-index">01</span></div>
+        <p class="muted">Clone the repository, use Python 3.10 or newer, then run a <code>.polite</code> file with one of the available runtimes.</p>
+        <div class="two-column">
+          <article class="panel">
+            <h3>AST interpreter</h3><p class="muted small">The newer lexer → parser → AST execution path.</p>
+            <pre><code>python -m polite examples/03_control_flow/control_flow.polite</code></pre>
+            <span class="tag green">Current development path</span>
+          </article>
+          <article class="panel">
+            <h3>Legacy compatibility runtime</h3><p class="muted small">Use this for examples that still rely on legacy-only features.</p>
+            <pre><code>python polite_runner.py examples/01_getting_started/hello_world.polite</code></pre>
+            <span class="tag">Compatibility runtime</span>
+          </article>
+        </div>
+        <div class="note"><strong>File access:</strong> filesystem access is disabled by default in the CLI. Pass <code>--allow-fs</code> when running a script that needs it. Paths are restricted to the script's sandbox directory.</div>
+      </section>
+
+      <section class="section" id="guide">
+        <div class="section-heading"><div><div class="eyebrow">LANGUAGE BASICS</div><h2>Language guide</h2></div><span class="section-index">02</span></div>
+        <div class="guide-grid">
+          <article class="guide-card"><span class="guide-number">A</span><h3>Variables and output</h3><pre><code><span class="keyword">PleaseLet</span> name = <span class="string">"Ada"</span>
+<span class="keyword">PleasePrint</span> <span class="string">"Hello, "</span> + name</code></pre><p class="muted small"><code>PleaseLet</code> defines a variable. <code>PleaseSet</code> assigns to an existing variable.</p></article>
+          <article class="guide-card"><span class="guide-number">B</span><h3>Conditions</h3><pre><code><span class="keyword">PleaseIf</span> score >= <span class="number">80</span> then:
+    <span class="keyword">PleasePrint</span> <span class="string">"Passed"</span>
+<span class="keyword">PleaseElse</span> then:
+    <span class="keyword">PleasePrint</span> <span class="string">"Try again"</span>
+<span class="keyword">PleaseEnd</span></code></pre><p class="muted small">Use <code>PleaseIfElse</code> for additional branches in a conditional chain.</p></article>
+          <article class="guide-card"><span class="guide-number">C</span><h3>Loops</h3><pre><code><span class="keyword">PleaseFor</span> n = <span class="number">1</span> to <span class="number">3</span> then:
+    <span class="keyword">PleasePrint</span> n
+<span class="keyword">PleaseEnd</span></code></pre><p class="muted small">For bounds are inclusive integers. Descending ranges are supported too. <code>PleaseWhile</code> handles conditional loops.</p></article>
+          <article class="guide-card"><span class="guide-number">D</span><h3>Switch and cases</h3><pre><code><span class="keyword">PleaseSwitch</span> status then:
+    <span class="case">Case</span> <span class="number">200</span>:
+        <span class="keyword">PleasePrint</span> <span class="string">"OK"</span>
+    <span class="keyword">PleaseElse</span>:
+        <span class="keyword">PleasePrint</span> <span class="string">"Other"</span>
+<span class="keyword">PleaseEnd</span></code></pre><p class="muted small">The first matching case runs. Cases do not fall through.</p></article>
+          <article class="guide-card"><span class="guide-number">E</span><h3>Functions</h3><pre><code><span class="keyword">PleaseCreateFunction</span> Double(ShouldInt(x)):
+    <span class="keyword">PleaseReturn</span> x * <span class="number">2</span>
+<span class="keyword">PleaseEnd</span>
+
+<span class="keyword">PleasePrint</span> Double(<span class="number">21</span>)</code></pre><p class="muted small">Functions support typed parameters and return values.</p></article>
+          <article class="guide-card"><span class="guide-number">F</span><h3>Private declarations</h3><pre><code><span class="keyword">PleasePrivate</span> <span class="keyword">PleaseLet</span> token = <span class="string">"hidden"</span>
+<span class="keyword">PleasePrivate</span> <span class="keyword">PleaseCreateFunction</span> Internal():
+    <span class="keyword">PleaseReturn</span> <span class="number">1</span>
+<span class="keyword">PleaseEnd</span></code></pre><p class="muted small">Private top-level declarations are excluded from public export accessors.</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="runtime">
+        <div class="section-heading"><div><div class="eyebrow">IMPLEMENTATION STATUS</div><h2>Runtime notes</h2></div><span class="section-index">03</span></div>
+        <div class="runtime-list">
+          <div><span class="runtime-icon">01</span><div><h3>AST interpreter</h3><p class="muted">Includes tokenization, recursive-descent statement parsing, Pratt expression parsing, AST nodes, functions, conditions, loops, switch/case, and registered built-ins.</p></div><span class="tag green">Available</span></div>
+          <div><span class="runtime-icon">02</span><div><h3>Legacy runtime</h3><p class="muted">Remains available for compatibility while AST feature parity is still in progress.</p></div><span class="tag">Available</span></div>
+          <div><span class="runtime-icon">03</span><div><h3>Modules and advanced statements</h3><p class="muted">Some legacy capabilities, including complete AST module loading and several typed execution statements, are not yet supported by the AST interpreter.</p></div><span class="tag amber">In progress</span></div>
+        </div>
+        <div class="note">The AST interpreter is not currently claimed to be faster than the legacy runtime. Benchmark results should be measured against representative programs.</div>
+      </section>
+
+      <section class="section" id="api">
+        <div class="section-heading"><div><div class="eyebrow">REFERENCE</div><h2>Built-in API</h2></div><span class="section-index">04</span></div>
+        <p class="muted">Built-ins registered by the current API modules. Call them by name from PoliteScript expressions.</p>
+        <label class="search-box"><span>⌕</span><input id="api-search" type="search" placeholder="Search functions, e.g. Clamp, ReadFile..." autocomplete="off"></label>
+        <div class="api-groups">
+          <div class="api-group"><div class="api-group-title"><span class="api-symbol purple">ƒ</span><div><h3>Math</h3><p class="muted small">api/politeMath.py</p></div></div><div class="api-grid">
+            <article class="api-card" data-search="add math number"><code>Add(a, b)</code><p>Add two values.</p></article>
+            <article class="api-card" data-search="sub subtract math"><code>Sub(a, b)</code><p>Subtract the second value from the first.</p></article>
+            <article class="api-card" data-search="mul multiply math"><code>Mul(a, b)</code><p>Multiply two values.</p></article>
+            <article class="api-card" data-search="div divide math"><code>Div(a, b)</code><p>Divide; raises an error when the divisor is zero.</p></article>
+            <article class="api-card" data-search="mod modulo remainder"><code>Mod(a, b)</code><p>Return the remainder.</p></article>
+            <article class="api-card" data-search="pow power exponent"><code>Pow(a, b)</code><p>Raise a value to a power.</p></article>
+            <article class="api-card" data-search="abs absolute"><code>Abs(x)</code><p>Return the absolute value.</p></article>
+            <article class="api-card" data-search="floor round down"><code>Floor(x)</code><p>Round down to an integer.</p></article>
+            <article class="api-card" data-search="ceil ceiling round up"><code>Ceil(x)</code><p>Round up to an integer.</p></article>
+            <article class="api-card" data-search="round decimals"><code>Round(x, d=0)</code><p>Round to <code>d</code> decimal places.</p></article>
+            <article class="api-card" data-search="sign positive negative"><code>Sign(x)</code><p>Return -1, 0, or 1 based on the sign.</p></article>
+            <article class="api-card" data-search="min minimum"><code>Min(a, b)</code><p>Return the smaller value.</p></article>
+            <article class="api-card" data-search="max maximum"><code>Max(a, b)</code><p>Return the larger value.</p></article>
+            <article class="api-card" data-search="clamp range limit"><code>Clamp(x, lo, hi)</code><p>Constrain a value to a range.</p></article>
+            <article class="api-card" data-search="lerp interpolate"><code>Lerp(a, b, t)</code><p>Linear interpolation between two values.</p></article>
+            <article class="api-card" data-search="randint random integer"><code>RandInt(a, b)</code><p>Return a random integer in the inclusive range.</p></article>
+            <article class="api-card" data-search="randfloat random decimal"><code>RandFloat()</code><p>Return a random float from 0 up to 1.</p></article>
+            <article class="api-card" data-search="pi circle constant"><code>Pi()</code><p>Return the mathematical constant π.</p></article>
+            <article class="api-card" data-search="e exponential constant"><code>E()</code><p>Return Euler's number.</p></article>
+          </div></div>
+          <div class="api-group"><div class="api-group-title"><span class="api-symbol blue">↔</span><div><h3>IO and strings</h3><p class="muted small">api/politeIO.py</p></div></div><div class="api-grid">
+            <article class="api-card" data-search="helloworld hello print"><code>HelloWorld(mode="print")</code><p>Append “Hello, World!” to program output when mode is <code>print</code>.</p></article>
+            <article class="api-card" data-search="len length string list"><code>Len(x)</code><p>Return the length of a value.</p></article>
+            <article class="api-card" data-search="upper uppercase string"><code>Upper(s)</code><p>Convert text to uppercase.</p></article>
+            <article class="api-card" data-search="lower lowercase string"><code>Lower(s)</code><p>Convert text to lowercase.</p></article>
+            <article class="api-card" data-search="env environment variable"><code>Env(k, default="")</code><p>Read an environment variable, with a fallback.</p></article>
+            <article class="api-card" data-search="fileexists file exists"><code>FileExists(rel)</code><p>Check for a file inside the script sandbox. Returns false when file access is disabled.</p></article>
+            <article class="api-card" data-search="readfile read file"><code>ReadFile(rel)</code><p>Read UTF-8 text from the sandbox. Requires filesystem permission.</p></article>
+            <article class="api-card" data-search="writefile write save file"><code>WriteFile(rel, text)</code><p>Write UTF-8 text inside the sandbox. Requires filesystem permission.</p></article>
+          </div></div>
+          <div class="api-group"><div class="api-group-title"><span class="api-symbol green">✓</span><div><h3>Types and safe conversions</h3><p class="muted small">api/politeTypes.py</p></div></div><div class="api-grid">
+            <article class="api-card" data-search="issafe safe value"><code>IsSafe(v)</code><p>Check whether a value is a successful safe conversion result.</p></article>
+            <article class="api-card" data-search="unwrapsafe fallback"><code>UnwrapSafe(v, fb=None)</code><p>Return the converted value or a fallback.</p></article>
+            <article class="api-card" data-search="safeerror error"><code>SafeError(v)</code><p>Return the conversion error text, or an empty string.</p></article>
+            <article class="api-card" data-search="tosafeint integer convert"><code>ToSafeInt(v, fb=0)</code><p>Convert to an integer or return a fallback.</p></article>
+            <article class="api-card" data-search="tosafefloat float convert"><code>ToSafeFloat(v, fb=0.0)</code><p>Convert to a finite float or return a fallback.</p></article>
+            <article class="api-card" data-search="tosafestring string convert"><code>ToSafeString(v, fb="")</code><p>Convert to text or return a fallback.</p></article>
+          </div></div>
+        </div>
+        <p class="empty-state" id="api-empty" hidden>No matching functions found.</p>
+        <div class="note"><strong>Filesystem safety:</strong> <code>ReadFile</code> and <code>WriteFile</code> require <code>--allow-fs</code> in the CLI. Resolved paths are confined to the script sandbox. Availability may differ between the legacy runtime and AST runtime as compatibility work continues.</div>
+      </section>
+
+      <section class="section" id="types">
+        <div class="section-heading"><div><div class="eyebrow">FUNCTION PARAMETERS</div><h2>Type guards</h2></div><span class="section-index">05</span></div>
+        <p class="muted">Typed function parameters can validate values when a user-defined function is called.</p>
+        <div class="type-table">
+          <div><code>ShouldInt(name)</code><span>Requires an integer. Boolean values are not accepted.</span></div>
+          <div><code>ShouldFloat(name)</code><span>Accepts an integer or float and normalizes it to a float.</span></div>
+          <div><code>ShouldString(name)</code><span>Requires a string.</span></div>
+          <div><code>ShouldDynamic(name)</code><span>Accepts any value without type conversion.</span></div>
+        </div>
+        <pre class="wide-code"><code><span class="keyword">PleaseCreateFunction</span> Repeat(ShouldString(text), ShouldInt(times)):
+    <span class="keyword">PleaseFor</span> i = <span class="number">1</span> to times then:
+        <span class="keyword">PleasePrint</span> text
+    <span class="keyword">PleaseEnd</span>
+<span class="keyword">PleaseEnd</span></code></pre>
+      </section>
+
+      <section class="section" id="examples">
+        <div class="section-heading"><div><div class="eyebrow">FROM THE REPOSITORY</div><h2>Examples</h2></div><span class="section-index">06</span></div>
+        <p class="muted">Small programs grouped by topic. Open the source files to see the complete examples.</p>
+        <div class="examples-grid">
+          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/01_getting_started/hello_world.polite" target="_blank" rel="noreferrer"><span class="example-icon">01</span><div><h3>Hello World</h3><p>First output statements.</p><small>Getting started ↗</small></div></a>
+          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/02_math/math_tools.polite" target="_blank" rel="noreferrer"><span class="example-icon">02</span><div><h3>Math tools</h3><p>Built-in math helpers and constants.</p><small>Math ↗</small></div></a>
+          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/03_control_flow/control_flow.polite" target="_blank" rel="noreferrer"><span class="example-icon">03</span><div><h3>Control flow</h3><p>Conditions, loops, switch and cases.</p><small>AST interpreter · v0.0.4-dev ↗</small></div></a>
+          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/04_functions/greetings.polite" target="_blank" rel="noreferrer"><span class="example-icon">04</span><div><h3>Greetings</h3><p>Typed parameters and return values.</p><small>Functions ↗</small></div></a>
+          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/07_strings_and_builtins/text_tools.polite" target="_blank" rel="noreferrer"><span class="example-icon">05</span><div><h3>Text tools</h3><p>String helpers and nested calls.</p><small>Built-ins ↗</small></div></a>
+          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/tree/main/examples/08_file_io" target="_blank" rel="noreferrer"><span class="example-icon">06</span><div><h3>File IO</h3><p>Sandboxed file read and write examples.</p><small>Filesystem ↗</small></div></a>
+        </div>
+        <div class="note">The dedicated control-flow example targets the AST interpreter. Some other examples use legacy compatibility features and should be run with <code>polite_runner.py</code>. See <a href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/README.md" target="_blank" rel="noreferrer">examples/README.md</a> for details.</div>
+      </section>
+
+      <section class="section" id="project">
+        <div class="section-heading"><div><div class="eyebrow">PROJECT INFORMATION</div><h2>About this project</h2></div><span class="section-index">07</span></div>
+        <div class="project-panel">
+          <div><span class="project-label">CURRENT VERSION</span><strong>0.0.4-dev</strong></div>
+          <div><span class="project-label">IMPLEMENTATION</span><strong>Python 3.10+</strong></div>
+          <div><span class="project-label">LICENSE</span><strong>MIT</strong></div>
+          <div><span class="project-label">LANGUAGE FILES</span><strong>.polite</strong></div>
+        </div>
+        <p class="muted">PoliteScript is a fun, experimental language project. Features and APIs may change as development continues. Python is the implementation language; PoliteScript syntax and semantics are designed independently.</p>
+        <div class="hero-actions"><a class="button primary" href="https://github.com/khuonghoanghuy/PoliteScript" target="_blank" rel="noreferrer">Open GitHub repository ↗</a><a class="button secondary" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Changelog</a></div>
+      </section>
+
+      <footer><span>PoliteScript · v0.0.4-dev</span><a href="#home">Back to top ↑</a></footer>
+    </main>
+  </div>
+</body>
+</html>
