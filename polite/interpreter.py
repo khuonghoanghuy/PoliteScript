@@ -136,7 +136,8 @@ class Interpreter:
                 iterations += 1
                 if iterations > self.max_loop_iterations:
                     raise RuntimeError("PoliteScript loop iteration limit exceeded")
-                self.context.define(node.variable, value)
+                preserve_private = (len(self.context.scopes) == 1 and node.variable in self.context.private_variables)
+                self.context.define(node.variable, value, is_private=preserve_private)
                 try:
                     self._execute_block(node.body)
                 except ContinueSignal:
