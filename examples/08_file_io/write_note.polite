@@ -1,0 +1,6 @@
+# Run with: python polite_runner.py this_file.polite --allow-fs
+# Files are confined to the script's sandbox directory.
+PleaseLet note = "This file was created by PoliteScript."
+PleaseLet saved = WriteFile("polite_note.txt", note)
+PleasePrint "Write request completed: " + saved
+PleasePrint "File exists: " + FileExists("polite_note.txt")
