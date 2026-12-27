@@ -64,7 +64,7 @@
       "PleaseLet", "PleaseSet", "PleasePrint", "PleaseIf", "PleaseIfElse",
       "PleaseElse", "PleaseEnd", "PleaseFor", "PleaseWhile", "PleaseSwitch",
       "PleaseCreateFunction", "PleaseReturn", "PleasePrivate", "PleaseBreak",
-      "PleaseContinue", "then"
+      "PleaseContinue", "And", "Or", "Not", "then"
     ]);
     const types = new Set(["ShouldInt", "ShouldFloat", "ShouldString", "ShouldDynamic", "ShoulDDynamic"]);
     const builtins = new Set([
