@@ -216,16 +216,16 @@ class ASTInterpreterTests(unittest.TestCase):
 
     def test_typed_and_safe_execution(self):
         source = (
-            'PleaseExecuteInt "42" into parsed\\n'
-            'PleaseSafeExecuteInt "not-a-number" into safe_value\\n'
-            'PleasePrint parsed\\n'
-            'PleasePrint IsSafe(safe_value)\\n'
+            'PleaseExecuteInt "42" into parsed\n'
+            'PleaseSafeExecuteInt "not-a-number" into safe_value\n'
+            'PleasePrint parsed\n'
+            'PleasePrint IsSafe(safe_value)\n'
             'PleasePrint SafeError(safe_value)'
         )
         self.assertEqual(run_ast(source), ["42", "False", "Cannot coerce to Int: 'not-a-number'"])
 
     def test_comment_trace_and_quiet_mode(self):
-        source = 'PleaseComment hello from AST\\nPleaseTrace checkpoint'
+        source = 'PleaseComment hello from AST\nPleaseTrace checkpoint'
         self.assertEqual(run_ast(source), ["[INFO] hello from AST", "[TRACE] checkpoint"])
         self.assertEqual(run_ast(source, RuntimeContext(quiet=True)), ["[TRACE] checkpoint"])
 
@@ -233,17 +233,17 @@ class ASTInterpreterTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "helper.polite").write_text(
-                "PleaseCreateFunction Add(ShouldInt(a), ShouldInt(b)):\\n"
-                "PleaseReturn a + b\\n"
-                "PleaseEnd\\n"
-                "PleasePrivate PleaseCreateFunction Hidden():\\n"
-                "PleaseReturn 99\\n"
+                "PleaseCreateFunction Add(ShouldInt(a), ShouldInt(b)):\n"
+                "PleaseReturn a + b\n"
+                "PleaseEnd\n"
+                "PleasePrivate PleaseCreateFunction Hidden():\n"
+                "PleaseReturn 99\n"
                 "PleaseEnd",
                 encoding="utf-8",
             )
             context = RuntimeContext(permissions=Permissions(sandbox_root=root))
             self.assertEqual(run_ast(
-                'PleaseGetModule "helper.polite" as Helper\\n'
+                'PleaseGetModule "helper.polite" as Helper\n'
                 'PleasePrint PleaseRunModule(Helper, "Add", 20, 22)',
                 context=context,
             ), ["42"])
