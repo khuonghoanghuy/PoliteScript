@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from api.politeErrors import PolitenessAccessError, PolitenessTypeError
 from polite.interpreter import Interpreter, RuntimeContext, run_ast
@@ -226,6 +228,39 @@ class ASTInterpreterTests(unittest.TestCase):
         source = 'PleaseComment hello from AST\\nPleaseTrace checkpoint'
         self.assertEqual(run_ast(source), ["[INFO] hello from AST", "[TRACE] checkpoint"])
         self.assertEqual(run_ast(source, RuntimeContext(quiet=True)), ["[TRACE] checkpoint"])
+
+    def test_ast_module_public_function_and_private_enforcement(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "helper.polite").write_text(
+                "PleaseCreateFunction Add(ShouldInt(a), ShouldInt(b)):\\n"
+                "PleaseReturn a + b\\n"
+                "PleaseEnd\\n"
+                "PleasePrivate PleaseCreateFunction Hidden():\\n"
+                "PleaseReturn 99\\n"
+                "PleaseEnd",
+                encoding="utf-8",
+            )
+            context = RuntimeContext(permissions=__import__("polite.interpreter", fromlist=["Permissions"]).Permissions(sandbox_root=root))
+            self.assertEqual(run_ast(
+                'PleaseGetModule "helper.polite" as Helper\\n'
+                'PleasePrint PleaseRunModule(Helper, "Add", 20, 22)',
+                context=context,
+            ), ["42"])
+            with self.assertRaises(PolitenessAccessError):
+                run_ast('PleasePrint PleaseRunModule(Helper, "Hidden")', context=context)
+
+    def test_ast_module_sandbox_and_circular_import_guards(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "a.polite").write_text('PleaseGetModule "b.polite" as B', encoding="utf-8")
+            (root / "b.polite").write_text('PleaseGetModule "a.polite" as A', encoding="utf-8")
+            from polite.interpreter import Permissions
+            context = RuntimeContext(permissions=Permissions(sandbox_root=root))
+            with self.assertRaisesRegex(ImportError, "Circular module"):
+                run_ast('PleaseGetModule "a.polite" as A', context=context)
+            with self.assertRaisesRegex(PermissionError, "escapes sandbox"):
+                run_ast('PleaseGetModule "../outside.polite" as Outside', context=context)
 
     def test_throw_semantics(self):
         with self.assertRaisesRegex(RuntimeError, r"\[RuntimeError\] stop now"):
