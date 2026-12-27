@@ -26,6 +26,6 @@ python benchmarks/bench_frontend.py
 python benchmarks/bench_interpreter.py
 ```
 
-The AST interpreter and legacy runtime are both available while feature parity is in progress. See [TODO.md](TODO.md) for current development work.
+The AST interpreter is the target runtime. The legacy runner remains temporarily available while compatibility acceptance tests and feature parity are completed. See [TODO.md](TODO.md) for the migration checklist.
 
 **Current version:** `0.0.4-dev` · **License:** MIT
