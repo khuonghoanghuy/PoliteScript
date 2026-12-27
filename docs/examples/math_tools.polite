@@ -1,0 +1,9 @@
+# Built-in math helpers
+PleaseLet radius = 5
+PleaseLet area = Pi() * Pow(radius, 2)
+
+PleasePrint "Radius: " + radius
+PleasePrint "Circle area: " + Round(area, 2)
+PleasePrint "Absolute value: " + Abs(-42)
+PleasePrint "Clamp 120 into 0..100: " + Clamp(120, 0, 100)
+PleasePrint "Midpoint: " + Lerp(10, 20, 0.5)
