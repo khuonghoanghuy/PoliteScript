@@ -1,25 +1,42 @@
 # PoliteLang TODO
 
-This roadmap is based on the uploaded source snapshot. Items are not considered complete unless implemented and tested.
+This roadmap tracks implementation status for the v0.0.2 development branch. A task is complete only when implemented and covered by tests.
 
-## Runtime and language
-- [ ] Add automated tests for expressions, scopes, functions, return, break/continue, conditionals, loops, exceptions, modules, and built-ins.
-- [ ] Fix argument parsing for nested calls, quoted commas, escaped quotes, and nested collections.
-- [ ] Define operator precedence, associativity, unary operators, and parentheses.
-- [ ] Review the duplicated function-call parsing block in _eval_value.
-- [ ] Add filename, line, and column information to errors.
+## Frontend (v0.0.2)
+- [x] Add a dedicated lexer with token types and source locations.
+- [x] Add escaped quoted strings, comments, numbers, identifiers, and operators to the lexer.
+- [x] Add a Pratt expression parser with documented precedence and left associativity.
+- [x] Add AST nodes for core expressions and statements.
+- [x] Add frontend regression tests.
+- [x] Add a repeatable lexer/parser microbenchmark.
+- [ ] Integrate AST parsing into the normal runtime without changing existing program behavior.
+- [ ] Add an AST interpreter and migrate expression evaluation.
+- [ ] Add filename-aware diagnostics and source spans to AST nodes.
+- [ ] Expand grammar coverage for PleasePrivate, typed execution, modules, functions, logical operators, and all existing API syntax.
+- [ ] Add parser recovery or consistently fail-fast diagnostics.
+
+## Runtime correctness and performance
+- [ ] Add end-to-end tests for expressions, scopes, functions, return, break/continue, conditionals, loops, exceptions, modules, and built-ins.
+- [ ] Establish v0.0.1 execution benchmarks for representative scripts.
+- [ ] Compare v0.0.2 end-to-end performance against the v0.0.1 baseline.
+- [ ] Profile before optimizing; prioritize scope lookup, repeated parsing, and function dispatch only when measurements justify it.
+- [ ] Cache compiled ASTs for unchanged source where safe.
+- [ ] Add recursion, nesting, and execution-time limits.
+- [ ] Add filename, line, and column information to runtime errors.
+
+## Language features
 - [ ] Implement PleaseFor and define iteration semantics.
 - [ ] Implement PleaseSwitchOf, typed cases, and optional default.
 - [ ] Define collection/list syntax and operations.
 - [ ] Add logical operators and a complete boolean-expression grammar.
-- [ ] Define string escaping and multiline strings.
 - [ ] Define function defaults, optional arguments, and return behavior.
+- [ ] Review string escaping and multiline strings for compatibility.
+- [ ] Define and test a stable API registration contract.
 
 ## Types, safety, and permissions
 - [ ] Test ShouldInt, ShouldString, ShouldFloat, and ShouldDynamic guards.
 - [ ] Implement or remove the currently unused BoundRule.target_scope behavior.
 - [ ] Make PleaseExecute* and PleaseSafeExecute* conversion rules consistent and documented.
-- [ ] Add recursion, nesting, and execution-time limits.
 - [ ] Enforce sandbox boundaries for module imports as well as file I/O.
 - [ ] Test circular imports, caching, aliases, and private access.
 - [ ] Clarify allow_shell: implement a restricted API only if intended, otherwise remove the unused permission.
@@ -31,7 +48,6 @@ This roadmap is based on the uploaded source snapshot. Items are not considered 
 - [ ] Add PleaseJSON parse/serialize helpers with useful errors.
 - [ ] Add list helpers and typed-list behavior, including the proposed PleaseList ShouldInt.
 - [ ] Add sprite-sheet loading API if still in scope.
-- [ ] Define and test a stable API registration contract.
 
 ## Pygame and game loop
 - [ ] Decide whether Pygame is optional or a core dependency.
@@ -48,13 +64,7 @@ This roadmap is based on the uploaded source snapshot. Items are not considered 
 - [ ] Add CLI help, version output, and clear exit codes.
 - [ ] Add packaging metadata and a stable entry point.
 - [ ] Add CI for tests and syntax checks.
-- [ ] Add license, contribution guide, and changelog.
+- [ ] Add contribution guide.
 - [ ] Define versioning and compatibility policy.
 - [ ] Review expression evaluation, filesystem access, and module loading for security.
 - [ ] Add an end-to-end acceptance suite.
-
-## Snapshot notes
-- The uploaded runtime currently contains variables, arithmetic, comparisons, conditionals, while-loops, typed functions, module loading, exception signals, and API registration.
-- The uploaded api/ files provide math, file I/O, type-safety helpers, function helpers, module support, and custom errors.
-- All eight uploaded Python files passed Python bytecode compilation. This is a syntax check, not proof of runtime correctness.
-- Pygame, JSON helpers, PleaseFor, PleaseSwitchOf, and the proposed list/sprite-sheet helpers are not present in this snapshot.
