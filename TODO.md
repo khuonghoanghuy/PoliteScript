@@ -57,13 +57,6 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Add list helpers and typed-list behavior, including the proposed PleaseList ShouldInt.
 - [ ] Add sprite-sheet loading API if still in scope.
 
-## Optional Pygame addon and game loop
-- [ ] Design a stable addon interface without making Pygame a core dependency.
-- [ ] Design beginner-friendly Create / Update / Draw functions.
-- [ ] Implement a configurable game loop targeting 30 FPS.
-- [ ] Separate update timing, rendering, and input handling.
-- [ ] Add a runnable Pygame example and platform tests.
-- [ ] Prevent blocking sleeps and unbounded interpreter work from stalling frames.
 
 ## Documentation and release
 - [ ] Add syntax and builtin API references.
