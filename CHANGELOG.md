@@ -6,6 +6,9 @@
 - Added source-span metadata to AST nodes, including filename, start position, and end position.
 - Added filename-aware lexer/parser diagnostics with consistent fail-fast behavior.
 - Passed script filenames through the AST CLI into frontend diagnostics.
+- Added typed and safe execution statements to the AST interpreter.
+- Added `PleaseGetModule` and `PleaseRunModule` with sandboxed paths, caching, circular-import protection, and private-function enforcement.
+- Added `PleaseComment`, `PleaseTrace`, and `PleaseThrow` AST semantics.
 
 ### Migration focus
 - Complete AST runtime compatibility, typed execution, module loading, comments/tracing, throw semantics, and acceptance coverage.
