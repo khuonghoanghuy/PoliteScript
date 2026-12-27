@@ -17,13 +17,15 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [x] Implement inclusive integer PleaseFor loops with ascending/descending bounds and loop limits.
 - [x] Implement PleaseSwitch with ordered Case matching and an optional PleaseElse default.
 - [ ] Enforce private access across AST modules when module loading is implemented.
-- [ ] Make AST execution the default only after compatibility acceptance tests pass.
+- [ ] Build and pass the AST compatibility acceptance suite; only then make AST execution the default.
 - [ ] Add typed execution, module loading, comments/tracing, and throw semantics to the AST.
 - [ ] Add filename-aware diagnostics and source spans to AST nodes.
 - [ ] Add logical operators and complete boolean-expression grammar.
 - [ ] Add parser recovery or consistently fail-fast diagnostics.
 
 ## Runtime correctness and performance
+- [ ] Build an AST compatibility acceptance matrix covering every example and every documented legacy feature.
+- [ ] Identify unsupported legacy-only syntax and either implement it in AST or explicitly deprecate it with migration notes.
 - [ ] Add end-to-end compatibility tests for every existing example and legacy feature.
 - [ ] Establish v0.0.1 execution benchmarks for representative scripts.
 - [ ] Compare AST execution against the legacy runtime on identical workloads.
@@ -31,7 +33,7 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Add safe compiled-program caching where source and permissions are accounted for.
 - [ ] Add execution-time, recursion, nesting, and memory limits.
 - [ ] Add filename, line, and column information to runtime errors.
-- [ ] Remove the legacy execution engine only after feature parity and migration tests pass.
+- [ ] Remove `polite_runner.py` and the legacy execution engine only after feature parity, compatibility acceptance, CLI migration, and migration tests pass.
 
 ## Language features
 - [ ] Define collection/list syntax and operations.
