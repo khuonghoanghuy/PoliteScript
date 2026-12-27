@@ -23,7 +23,6 @@ class Parser:
         "ShouldFloat": "Float",
         "ShouldString": "String",
         "ShouldDynamic": "Dynamic",
-        "ShoulDDynamic": "Dynamic",
     }
 
     def __init__(self, tokens: Sequence[Token]):
@@ -73,6 +72,11 @@ class Parser:
             elif self.current.kind != "EOF" and self.current.value not in stop_words:
                 raise ParserError("Expected a new line", self.current)
         return statements
+
+    def _header_end(self) -> None:
+        self._expect("then")
+        self._expect(":")
+        self._skip_newlines()
 
     def _statement(self):
         is_private = self._match("PleasePrivate")
@@ -127,34 +131,65 @@ class Parser:
         if word == "PleaseContinue":
             self._advance()
             return ast.Continue()
-        if word in ("PleaseIf", "Please"):
-            if word == "Please":
-                self._advance()
-                self._expect("If")
-            else:
-                self._advance()
+        if word == "PleaseIf":
+            self._advance()
             condition = self._expression()
-            self._expect("then")
-            self._expect(":")
-            self._skip_newlines()
-            body = self._block(("PleaseElse", "PleaseEnd"))
-            otherwise = []
+            self._header_end()
+            body = self._block(("PleaseIfElse", "PleaseElse", "PleaseEnd"))
+            branches = []
+            while self._match("PleaseIfElse"):
+                branch_condition = self._expression()
+                self._header_end()
+                branch_body = self._block(("PleaseIfElse", "PleaseElse", "PleaseEnd"))
+                branches.append(ast.If(branch_condition, tuple(branch_body)))
+            otherwise = ()
             if self._match("PleaseElse"):
-                self._expect("then")
-                self._expect(":")
-                self._skip_newlines()
-                otherwise = self._block(("PleaseEnd",))
+                self._header_end()
+                otherwise = tuple(self._block(("PleaseEnd",)))
             self._expect("PleaseEnd")
-            return ast.If(condition, tuple(body), tuple(otherwise))
+            for branch in reversed(branches):
+                otherwise = (ast.If(branch.condition, branch.body, otherwise),)
+            return ast.If(condition, tuple(body), otherwise)
         if word == "PleaseWhile":
             self._advance()
             condition = self._expression()
-            self._expect("then")
-            self._expect(":")
-            self._skip_newlines()
+            self._header_end()
             body = self._block(("PleaseEnd",))
             self._expect("PleaseEnd")
             return ast.While(condition, tuple(body))
+        if word == "PleaseFor":
+            self._advance()
+            variable = self._expect_ident()
+            self._expect("=")
+            start = self._expression()
+            self._expect("to")
+            stop = self._expression()
+            self._header_end()
+            body = self._block(("PleaseEnd",))
+            self._expect("PleaseEnd")
+            return ast.For(variable, start, stop, tuple(body))
+        if word == "PleaseSwitch":
+            self._advance()
+            value = self._expression()
+            self._header_end()
+            cases = []
+            otherwise = ()
+            self._skip_newlines()
+            while self._match("Case"):
+                case_value = self._expression()
+                self._expect(":")
+                self._skip_newlines()
+                case_body = self._block(("Case", "PleaseElse", "PleaseEnd"))
+                cases.append(ast.Case(case_value, tuple(case_body)))
+                self._skip_newlines()
+            if self._match("PleaseElse"):
+                self._expect(":")
+                self._skip_newlines()
+                otherwise = tuple(self._block(("PleaseEnd",)))
+            self._expect("PleaseEnd")
+            if not cases:
+                raise ParserError("PleaseSwitch requires at least one Case", self.current)
+            return ast.Switch(value, tuple(cases), otherwise)
         raise ParserError(f"Unknown statement {word!r}", self.current)
 
     def _expect_ident(self) -> str:

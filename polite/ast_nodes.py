@@ -1,4 +1,4 @@
-"""Small AST node definitions for PoliteLang."""
+"""Small AST node definitions for PoliteScript."""
 from dataclasses import dataclass
 from typing import Any, Tuple
 
@@ -95,3 +95,24 @@ class If:
 class While:
     condition: Any
     body: Tuple[Any, ...]
+
+
+@dataclass
+class For:
+    variable: str
+    start: Any
+    stop: Any
+    body: Tuple[Any, ...]
+
+
+@dataclass
+class Case:
+    value: Any
+    body: Tuple[Any, ...]
+
+
+@dataclass
+class Switch:
+    value: Any
+    cases: Tuple[Case, ...]
+    otherwise: Tuple[Any, ...] = ()

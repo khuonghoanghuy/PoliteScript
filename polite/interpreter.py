@@ -118,13 +118,39 @@ class Interpreter:
             while self._truthy(self._evaluate(node.condition)):
                 iterations += 1
                 if iterations > self.max_loop_iterations:
-                    raise RuntimeError("PoliteLang loop iteration limit exceeded")
+                    raise RuntimeError("PoliteScript loop iteration limit exceeded")
                 try:
                     self._execute_block(node.body)
                 except ContinueSignal:
                     continue
                 except BreakSignal:
                     break
+        elif isinstance(node, ast.For):
+            start = self._evaluate(node.start)
+            stop = self._evaluate(node.stop)
+            if isinstance(start, bool) or isinstance(stop, bool) or not isinstance(start, int) or not isinstance(stop, int):
+                raise TypeError("PleaseFor bounds must be integers")
+            step = 1 if start <= stop else -1
+            iterations = 0
+            for value in range(start, stop + step, step):
+                iterations += 1
+                if iterations > self.max_loop_iterations:
+                    raise RuntimeError("PoliteScript loop iteration limit exceeded")
+                self.context.define(node.variable, value)
+                try:
+                    self._execute_block(node.body)
+                except ContinueSignal:
+                    continue
+                except BreakSignal:
+                    break
+        elif isinstance(node, ast.Switch):
+            target = self._evaluate(node.value)
+            selected = node.otherwise
+            for case in node.cases:
+                if target == self._evaluate(case.value):
+                    selected = case.body
+                    break
+            self._execute_block(selected)
         else:
             raise TypeError("Unsupported AST statement: " + type(node).__name__)
 
@@ -147,6 +173,10 @@ class Interpreter:
                 self._execute_block(function.body)
             except ReturnSignal as result:
                 return result.value
+            except (BreakSignal, ContinueSignal) as signal:
+                raise RuntimeError(
+                    f"{type(signal).__name__} cannot cross a function boundary"
+                ) from None
             return None
         finally:
             self.context.scopes.pop()

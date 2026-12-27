@@ -1,4 +1,4 @@
-# Polite frontend and AST interpreter
+# PoliteScript frontend and AST interpreter
 
 The `polite` package exposes a lexer, parser, AST node model, and an
 experimental AST tree-walking interpreter.
@@ -15,7 +15,7 @@ PleaseEnd
 
 PleasePrint Multiply(6, 7)
 """)
-print("\n".join(output))
+print("\\n".join(output))
 ```
 
 ## Supported AST features
@@ -26,10 +26,23 @@ print("\n".join(output))
   return values, and bounded recursion.
 - Public and private function declarations. Private functions remain callable
   from their defining script, but are hidden from the public-export accessor.
-- `PleasePrint`, `PleaseIf` / `PleaseElse`, `PleaseWhile`,
-  `PleaseBreak`, and `PleaseContinue`.
+- `PleasePrint`, `PleaseIf`, `PleaseIfElse`, `PleaseElse`,
+  `PleaseWhile`, `PleaseFor`, `PleaseSwitch`, `Case`, and
+  `PleaseEnd`.
+- `PleaseBreak` and `PleaseContinue` inside loops.
 - Arithmetic, comparisons, unary operators, and named builtin calls.
 - Existing APIs registered by `api.load_all_apis()`.
+
+## Control-flow details
+
+- `PleaseIf` starts a conditional chain. Zero or more `PleaseIfElse`
+  branches may follow, then an optional `PleaseElse then:` branch.
+- `PleaseFor name = start to stop then:` iterates over inclusive integer
+  bounds, automatically ascending or descending.
+- `PleaseSwitch value then:` accepts one or more `Case expression:`
+  branches and an optional `PleaseElse:` default. Only the first matching
+  case executes; cases do not fall through.
+- Both loop forms enforce the interpreter's configured iteration limit.
 
 ## Compatibility boundary
 
