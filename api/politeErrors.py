@@ -9,6 +9,10 @@ class PolitenessTypeError(TypeError):
     """Raised when a value or argument fails a type guard."""
 
 
+class PolitenessJSONError(ValueError):
+    """Raised when JSON input or output cannot be handled safely."""
+
+
 class PolitenessAccessError(PermissionError):
     """Raised when accessing a PleasePrivate member across modules."""
 
