@@ -52,7 +52,7 @@ print("\\n".join(output))
 
 ## Compatibility boundary
 
-The AST interpreter is still opt-in while the compatibility matrix is completed. The repository acceptance suite currently executes every checked-in example on the AST runtime, including a sandboxed file I/O round trip. Legacy numeric range bounds are supported. The unused target-scope `boundTo` form and split conditional aliases (`Please If`, `Please Else`, `Please End`) are deprecated with parser diagnostics; use `boundTo [minimum, maximum]` and the standardized `PleaseIf` / `PleaseIfElse` / `PleaseElse` / `PleaseEnd` keywords.
+The AST interpreter is now the default CLI runtime. The repository acceptance suite executes every checked-in example and differentially checks the supported legacy constructs. The legacy runtime remains available with `python polite_runner.py --legacy ...`. Numeric range bounds use `boundTo [minimum, maximum]`; the unused target-scope form and split conditional aliases (`Please If`, `Please Else`, `Please End`) are deprecated with parser diagnostics. Use the standardized `PleaseIf` / `PleaseIfElse` / `PleaseElse` / `PleaseEnd` keywords.
 
 Use `python -m polite path/to/program.polite` for the AST interpreter.
 Use `python polite_runner.py path/to/program.polite` when a script relies on
