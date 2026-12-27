@@ -15,7 +15,7 @@ python -m polite examples/03_control_flow/control_flow.polite
 For programs that still use legacy-only features:
 
 ```bash
-python polite_runner.py path/to/program.polite
+python polite_runner.py --legacy path/to/program.polite
 ```
 
 ## Development
