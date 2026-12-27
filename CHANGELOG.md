@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.0.4-dev
+
+### Added
+- Standardized conditional statement keywords as `PleaseIf`, `PleaseIfElse`, `PleaseElse`, and `PleaseEnd`.
+- Added inclusive integer `PleaseFor variable = start to stop then:` loops with automatic ascending/descending iteration and bounded execution.
+- Added `PleaseSwitch expression then:`, ordered `Case value:` branches, and optional `PleaseElse:` default handling.
+- Added AST nodes, interpreter execution, parser coverage, and runtime tests for the new control-flow statements.
+- Prevented `PleaseBreak` and `PleaseContinue` signals from escaping a user-function boundary.
+
+### Notes
+- Switch executes only the first matching case; there is no fall-through.
+- Python remains the implementation language/runtime host. PoliteScript's syntax and semantics are independently designed.
+
 ## v0.0.3-dev
 
 ### Added
@@ -44,4 +57,4 @@
 
 ### Notes
 - This is an early pre-release. Language features listed as planned in TODO.md are not implied to be implemented.
-- Pygame integration, PleaseFor, PleaseSwitchOf, JSON helpers, and typed list/sprite-sheet APIs remain outside this release.
+- Pygame integration, PleaseFor, PleaseSwitch, JSON helpers, and typed list/sprite-sheet APIs remain outside this release.
