@@ -247,7 +247,7 @@ class Parser:
         if token.kind not in ("INT", "FLOAT"):
             raise ParserError("Range bounds must be numeric or None/inf", token, self.filename)
         self._advance()
-        value = float(token.value) if token.kind == "FLOAT" else int(token.value)
+        value = float(token.value)
         return -value if negative else value
 
     def _bound_clause(self):
