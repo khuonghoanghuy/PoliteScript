@@ -3,14 +3,14 @@ PleaseLet number = 5
 
 PleaseWhile number > 0 then:
     PleaseSet number = number - 1
-    Please If number == 2 then:
-        PleaseComment "Skipping 2"
+    PleaseIf number == 2 then:
+        PleasePrint "Skipping 2"
         PleaseContinue
-    Please End
+    PleaseEnd
     PleasePrint number
-    Please If number == 1 then:
+    PleaseIf number == 1 then:
         PleaseBreak
-    Please End
-Please End
+    PleaseEnd
+PleaseEnd
 
 PleasePrint "Countdown complete."
