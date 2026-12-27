@@ -16,7 +16,7 @@ class Parser:
     _PRECEDENCE = {
         "Or": 5,
         "And": 7,
-        "==": 10, "!=": 10, ">": 10, "<": 10, ">=": 10,
+        "==": 10, "!=": 10, ">": 10, "<": 10, ">=": 10, "<=": 10,
         "+": 20, "-": 20,
         "*": 30, "/": 30, "%": 30,
     }
@@ -210,11 +210,11 @@ class Parser:
             left = ast.Literal(token.value)
         elif token.kind == "IDENT" and token.value in ("Yes", "No"):
             left = ast.Literal(token.value == "Yes")
-        elif token.kind == "IDENT":
-            left = ast.Name(token.value)
         elif token.value == "Not":
             # Not binds below comparisons but above And/Or.
             left = ast.Unary(token.value, self._expression(8))
+        elif token.kind == "IDENT":
+            left = ast.Name(token.value)
         elif token.value in ("-", "+"):
             left = ast.Unary(token.value, self._expression(40))
         elif token.value == "(":
