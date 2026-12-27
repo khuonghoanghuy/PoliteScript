@@ -1,0 +1,7 @@
+# A function with a typed parameter and return value
+PleaseCreateFunction MakeGreeting(ShouldString(name)):
+    PleaseReturn "Hello, " + name + "!"
+Please End
+
+PleaseLet message = MakeGreeting("Ada")
+PleasePrint message
