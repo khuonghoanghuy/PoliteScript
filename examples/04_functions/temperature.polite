@@ -1,0 +1,9 @@
+# Reusable conversion function
+PleaseCreateFunction CelsiusToFahrenheit(ShouldFloat(celsius)):
+    PleaseReturn celsius * 9 / 5 + 32
+Please End
+
+PleaseLet freezing = CelsiusToFahrenheit(0)
+PleaseLet warm = CelsiusToFahrenheit(24)
+PleasePrint "Water freezes at " + freezing + " F"
+PleasePrint "24 C is " + Round(warm, 1) + " F"
