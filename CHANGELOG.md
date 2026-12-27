@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.0.6-dev
+
+### Added
+- Added source-span metadata to AST nodes, including filename, start position, and end position.
+- Added filename-aware lexer/parser diagnostics with consistent fail-fast behavior.
+- Passed script filenames through the AST CLI into frontend diagnostics.
+
+### Migration focus
+- Complete AST runtime compatibility, typed execution, module loading, comments/tracing, throw semantics, and acceptance coverage.
+
 ## v0.0.5-dev
 
 ### Added
