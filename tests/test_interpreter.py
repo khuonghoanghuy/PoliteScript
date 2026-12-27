@@ -228,7 +228,7 @@ class ASTInterpreterTests(unittest.TestCase):
         self.assertEqual(run_ast(source, RuntimeContext(quiet=True)), ["[TRACE] checkpoint"])
 
     def test_throw_semantics(self):
-        with self.assertRaisesRegex(RuntimeError, r"\\[RuntimeError\\] stop now"):
+        with self.assertRaisesRegex(RuntimeError, r"\[RuntimeError\] stop now"):
             run_ast('PleaseThrow "stop now"')
 
     def test_return_outside_function_is_rejected(self):
