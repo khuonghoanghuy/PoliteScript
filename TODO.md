@@ -6,14 +6,16 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [x] Add a dedicated lexer with token types and source locations.
 - [x] Add escaped quoted strings, comments, numbers, identifiers, and operators to the lexer.
 - [x] Add a Pratt expression parser with documented precedence and left associativity.
-- [x] Add AST nodes for core expressions and statements.
+- [x] Add AST nodes for core expressions, statements, and user-defined functions.
 - [x] Add frontend regression tests and a lexer/parser microbenchmark.
-- [x] Add a direct AST tree-walking interpreter for the currently supported AST.
+- [x] Add a direct AST tree-walking interpreter.
 - [x] Add an opt-in `python -m polite` command.
 - [x] Add AST execution tests for variables, arithmetic, builtins, conditionals, loops, break/continue, and loop limits.
+- [x] Add user-defined functions, typed parameters, calls, return scopes, and bounded recursion.
+- [x] Add PleasePrivate declarations and guarded public-export accessors.
+- [ ] Enforce private access across AST modules when module loading is implemented.
 - [ ] Make AST execution the default only after compatibility acceptance tests pass.
-- [ ] Add user-defined function AST nodes, typed parameters, calls, and return scopes.
-- [ ] Add PleasePrivate, typed execution, module loading, comments/tracing, and throw semantics to the AST.
+- [ ] Add typed execution, module loading, comments/tracing, and throw semantics to the AST.
 - [ ] Add filename-aware diagnostics and source spans to AST nodes.
 - [ ] Add logical operators and complete boolean-expression grammar.
 - [ ] Add parser recovery or consistently fail-fast diagnostics.
@@ -32,7 +34,7 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Implement PleaseFor and define iteration semantics.
 - [ ] Implement PleaseSwitchOf, typed cases, and optional default.
 - [ ] Define collection/list syntax and operations.
-- [ ] Define function defaults, optional arguments, and return behavior.
+- [ ] Define function defaults and optional arguments.
 - [ ] Review string escaping and multiline strings for compatibility.
 - [ ] Define and test a stable API registration contract.
 

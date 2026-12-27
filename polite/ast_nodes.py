@@ -1,4 +1,4 @@
-"""Small, immutable-by-convention AST node definitions for PoliteLang."""
+"""Small AST node definitions for PoliteLang."""
 from dataclasses import dataclass
 from typing import Any, Tuple
 
@@ -38,9 +38,24 @@ class Call:
 
 
 @dataclass
+class Parameter:
+    name: str
+    type_name: str = "Dynamic"
+
+
+@dataclass
+class FunctionDef:
+    name: str
+    parameters: Tuple[Parameter, ...]
+    body: Tuple[Any, ...]
+    is_private: bool = False
+
+
+@dataclass
 class Let:
     name: str
     value: Any
+    is_private: bool = False
 
 
 @dataclass

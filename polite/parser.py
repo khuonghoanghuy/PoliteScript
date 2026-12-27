@@ -1,8 +1,8 @@
 """Recursive-descent statement parser and Pratt expression parser."""
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Sequence
 
 from . import ast_nodes as ast
-from .lexer import LexerError, Token, tokenize
+from .lexer import Token, tokenize
 
 
 class ParserError(SyntaxError):
@@ -17,6 +17,13 @@ class Parser:
         "==": 10, "!=": 10, ">": 10, "<": 10, ">=": 10, "<=": 10,
         "+": 20, "-": 20,
         "*": 30, "/": 30, "%": 30,
+    }
+    _TYPE_GUARDS = {
+        "ShouldInt": "Int",
+        "ShouldFloat": "Float",
+        "ShouldString": "String",
+        "ShouldDynamic": "Dynamic",
+        "ShoulDDynamic": "Dynamic",
     }
 
     def __init__(self, tokens: Sequence[Token]):
@@ -68,13 +75,44 @@ class Parser:
         return statements
 
     def _statement(self):
+        is_private = self._match("PleasePrivate")
         word = self.current.value
+
+        if word == "PleaseCreateFunction":
+            self._advance()
+            name = self._expect_ident()
+            self._expect("(")
+            parameters = []
+            if not self._check(")"):
+                while True:
+                    type_name = "Dynamic"
+                    if self.current.value in self._TYPE_GUARDS:
+                        type_name = self._TYPE_GUARDS[self._advance().value]
+                        self._expect("(")
+                        param_name = self._expect_ident()
+                        self._expect(")")
+                    else:
+                        param_name = self._expect_ident()
+                    parameters.append(ast.Parameter(param_name, type_name))
+                    if not self._match(","):
+                        break
+            self._expect(")")
+            self._expect(":")
+            self._skip_newlines()
+            body = self._block(("PleaseEnd",))
+            self._expect("PleaseEnd")
+            return ast.FunctionDef(name, tuple(parameters), tuple(body), is_private)
+
         if word in ("PleaseLet", "PleaseSet"):
             self._advance()
             name = self._expect_ident()
             self._expect("=")
             value = self._expression()
-            return ast.Let(name, value) if word == "PleaseLet" else ast.SetVar(name, value)
+            if is_private and word != "PleaseLet":
+                raise ParserError("PleasePrivate can only prefix PleaseLet or PleaseCreateFunction", self.current)
+            return ast.Let(name, value, is_private) if word == "PleaseLet" else ast.SetVar(name, value)
+        if is_private:
+            raise ParserError("PleasePrivate must prefix PleaseLet or PleaseCreateFunction", self.current)
         if word == "PleasePrint":
             self._advance()
             return ast.Print(self._expression())

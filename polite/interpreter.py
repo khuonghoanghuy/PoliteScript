@@ -1,14 +1,13 @@
-"""Tree-walking interpreter for the PoliteLang AST.
-
-The interpreter deliberately executes parsed nodes directly: expressions are
-not reparsed from strings and statement dispatch uses node types.
-"""
+"""Tree-walking interpreter for the PoliteLang AST."""
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from api import load_all_apis
-from api.politeErrors import BreakSignal, ContinueSignal, ReturnSignal
+from api.politeErrors import (
+    BreakSignal, ContinueSignal, PolitenessAccessError, ReturnSignal,
+)
+from api.politeTypes import TypeSpec
 from . import ast_nodes as ast
 from .parser import parse
 
@@ -26,6 +25,8 @@ class RuntimeContext:
     permissions: Permissions = field(default_factory=Permissions)
     scopes: List[Dict[str, Any]] = field(default_factory=lambda: [{}])
     builtins: Dict[str, Callable[..., Any]] = field(default_factory=dict)
+    functions: Dict[str, ast.FunctionDef] = field(default_factory=dict)
+    private_variables: set = field(default_factory=set)
 
     def __post_init__(self) -> None:
         load_all_apis(self)
@@ -36,8 +37,13 @@ class RuntimeContext:
                 return scope[name]
         raise NameError("Undefined variable: " + name)
 
-    def define(self, name: str, value: Any) -> None:
+    def define(self, name: str, value: Any, is_private: bool = False) -> None:
         self.scopes[-1][name] = value
+        if len(self.scopes) == 1:
+            if is_private:
+                self.private_variables.add(name)
+            else:
+                self.private_variables.discard(name)
 
     def assign(self, name: str, value: Any) -> None:
         for scope in reversed(self.scopes):
@@ -46,9 +52,26 @@ class RuntimeContext:
                 return
         raise NameError("Cannot PleaseSet undefined variable: " + name)
 
+    def get_public(self, name: str) -> Any:
+        """Read a top-level value as an external module consumer would."""
+        if name in self.private_variables:
+            raise PolitenessAccessError(f"Cannot access private variable '{name}'")
+        if name not in self.scopes[0]:
+            raise NameError("Undefined public variable: " + name)
+        return self.scopes[0][name]
+
+    def get_public_function(self, name: str) -> ast.FunctionDef:
+        """Resolve a function through the public/export boundary."""
+        function = self.functions.get(name)
+        if function is None:
+            raise NameError("Unknown function: " + name)
+        if function.is_private:
+            raise PolitenessAccessError(f"Cannot call private function '{name}'")
+        return function
+
 
 class Interpreter:
-    """Execute a Program AST with bounded loop execution."""
+    """Execute a Program AST with bounded loops and function-call depth."""
 
     def __init__(self, context: Optional[RuntimeContext] = None,
                  max_loop_iterations: int = 100_000,
@@ -59,7 +82,12 @@ class Interpreter:
         self._call_depth = 0
 
     def run(self, program: ast.Program) -> List[str]:
-        self._execute_block(program.statements)
+        try:
+            self._execute_block(program.statements)
+        except ReturnSignal:
+            raise RuntimeError("PleaseReturn can only be used inside a function") from None
+        except (BreakSignal, ContinueSignal) as signal:
+            raise RuntimeError(f"{type(signal).__name__} can only be used inside a loop") from None
         return self.context.out
 
     def _execute_block(self, statements) -> None:
@@ -68,8 +96,10 @@ class Interpreter:
 
     def _execute(self, node) -> None:
         ctx = self.context
-        if isinstance(node, ast.Let):
-            ctx.define(node.name, self._evaluate(node.value))
+        if isinstance(node, ast.FunctionDef):
+            ctx.functions[node.name] = node
+        elif isinstance(node, ast.Let):
+            ctx.define(node.name, self._evaluate(node.value), node.is_private)
         elif isinstance(node, ast.SetVar):
             ctx.assign(node.name, self._evaluate(node.value))
         elif isinstance(node, ast.Print):
@@ -98,6 +128,30 @@ class Interpreter:
         else:
             raise TypeError("Unsupported AST statement: " + type(node).__name__)
 
+    def _call_user_function(self, function: ast.FunctionDef, args: List[Any]) -> Any:
+        if len(args) != len(function.parameters):
+            raise TypeError(
+                f"Function '{function.name}' expects {len(function.parameters)} args, got {len(args)}"
+            )
+        if self._call_depth >= self.max_call_depth:
+            raise RuntimeError("PoliteLang maximum function call depth exceeded")
+
+        local_scope: Dict[str, Any] = {}
+        for parameter, value in zip(function.parameters, args):
+            local_scope[parameter.name] = TypeSpec(parameter.type_name).check(value, parameter.name)
+
+        self._call_depth += 1
+        self.context.scopes.append(local_scope)
+        try:
+            try:
+                self._execute_block(function.body)
+            except ReturnSignal as result:
+                return result.value
+            return None
+        finally:
+            self.context.scopes.pop()
+            self._call_depth -= 1
+
     def _evaluate(self, node) -> Any:
         if isinstance(node, ast.Literal):
             return node.value
@@ -110,7 +164,6 @@ class Interpreter:
             return -value if node.operator == "-" else +value
         if isinstance(node, ast.Binary):
             left = self._evaluate(node.left)
-            # Boolean operators can be added without changing eager arithmetic.
             right = self._evaluate(node.right)
             op = node.operator
             if op == "+":
@@ -120,12 +173,18 @@ class Interpreter:
                     return left.replace(str(right), "", 1)
                 return left - right
             if op == "*":
+                if isinstance(left, bool) or isinstance(right, bool):
+                    raise TypeError("Operator '*' does not accept Yes/No")
                 return left * right
             if op == "/":
+                if isinstance(left, bool) or isinstance(right, bool):
+                    raise TypeError("Operator '/' does not accept Yes/No")
                 if right == 0:
                     raise ZeroDivisionError("PoliteLang: division by zero")
                 return left / right
             if op == "%":
+                if isinstance(left, bool) or isinstance(right, bool):
+                    raise TypeError("Operator '%' does not accept Yes/No")
                 return left % right
             if op == "==": return left == right
             if op == "!=": return left != right
@@ -138,11 +197,14 @@ class Interpreter:
             if not isinstance(node.callee, ast.Name):
                 raise TypeError("Only named functions can be called")
             name = node.callee.identifier
-            function = self.context.builtins.get(name)
+            args = [self._evaluate(arg) for arg in node.arguments]
+            builtin = self.context.builtins.get(name)
+            if builtin is not None:
+                return builtin(*args)
+            function = self.context.functions.get(name)
             if function is None:
                 raise NameError("Unknown function: " + name)
-            args = [self._evaluate(arg) for arg in node.arguments]
-            return function(*args)
+            return self._call_user_function(function, args)
         raise TypeError("Unsupported AST expression: " + type(node).__name__)
 
     @staticmethod
@@ -151,6 +213,11 @@ class Interpreter:
 
 
 def run_ast(source: str, context: Optional[RuntimeContext] = None,
-            max_loop_iterations: int = 100_000) -> List[str]:
+            max_loop_iterations: int = 100_000,
+            max_call_depth: int = 256) -> List[str]:
     """Parse and execute source using the AST interpreter."""
-    return Interpreter(context, max_loop_iterations=max_loop_iterations).run(parse(source))
+    return Interpreter(
+        context,
+        max_loop_iterations=max_loop_iterations,
+        max_call_depth=max_call_depth,
+    ).run(parse(source))
