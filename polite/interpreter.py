@@ -19,6 +19,12 @@ class Permissions:
 
 
 @dataclass
+class ASTModule:
+    path: Path
+    context: Any
+
+
+@dataclass
 class RuntimeContext:
     out: List[str] = field(default_factory=list)
     quiet: bool = False
@@ -27,6 +33,9 @@ class RuntimeContext:
     builtins: Dict[str, Callable[..., Any]] = field(default_factory=dict)
     functions: Dict[str, ast.FunctionDef] = field(default_factory=dict)
     private_variables: set = field(default_factory=set)
+    modules: Dict[str, Any] = field(default_factory=dict)
+    module_cache: Dict[Path, Any] = field(default_factory=dict)
+    loading_modules: set = field(default_factory=set)
 
     def __post_init__(self) -> None:
         load_all_apis(self)
@@ -178,6 +187,42 @@ class Interpreter:
         else:
             raise TypeError("Unsupported AST statement: " + type(node).__name__)
 
+    def _load_module(self, node: ast.ModuleImport) -> None:
+        ctx = self.context
+        root = ctx.permissions.sandbox_root.resolve()
+        target = (root / node.path).resolve()
+        if target != root and root not in target.parents:
+            raise PermissionError(f"Module path escapes sandbox: {node.path}")
+        if target in ctx.loading_modules:
+            raise ImportError(f"Circular module import detected: {target}")
+        module = ctx.module_cache.get(target)
+        if module is None:
+            if not target.is_file():
+                raise FileNotFoundError(f"Module not found: {target}")
+            ctx.loading_modules.add(target)
+            try:
+                module_context = RuntimeContext(
+                    out=ctx.out,
+                    quiet=ctx.quiet,
+                    permissions=Permissions(
+                        allow_fs=ctx.permissions.allow_fs,
+                        sandbox_root=target.parent,
+                    ),
+                    module_cache=ctx.module_cache,
+                    loading_modules=ctx.loading_modules,
+                )
+                source = target.read_text(encoding="utf-8")
+                Interpreter(
+                    module_context,
+                    max_loop_iterations=self.max_loop_iterations,
+                    max_call_depth=self.max_call_depth,
+                ).run(parse(source, filename=str(target)))
+                module = ASTModule(target, module_context)
+                ctx.module_cache[target] = module
+            finally:
+                ctx.loading_modules.remove(target)
+        ctx.modules[node.alias] = module
+
     def _call_user_function(self, function: ast.FunctionDef, args: List[Any]) -> Any:
         if len(args) != len(function.parameters):
             raise TypeError(
@@ -268,6 +313,28 @@ class Interpreter:
             if not isinstance(node.callee, ast.Name):
                 raise TypeError("Only named functions can be called")
             name = node.callee.identifier
+            if name == "PleaseRunModule":
+                if len(node.arguments) < 2 or not isinstance(node.arguments[0], ast.Name):
+                    raise TypeError("PleaseRunModule expects a module alias and function name")
+                alias = node.arguments[0].identifier
+                function_node = node.arguments[1]
+                if not isinstance(function_node, ast.Literal) or not isinstance(function_node.value, str):
+                    raise TypeError("PleaseRunModule function name must be a string")
+                module = self.context.modules.get(alias)
+                if module is None:
+                    raise NameError(f"Unknown module alias: {alias}")
+                function = module.context.functions.get(function_node.value)
+                if function is None:
+                    raise NameError(f"Function '{function_node.value}' not found in module '{alias}'")
+                if function.is_private:
+                    raise PolitenessAccessError(f"Cannot call private function '{function_node.value}' of module '{alias}'")
+                args = [self._evaluate(arg) for arg in node.arguments[2:]]
+                module_interpreter = Interpreter(
+                    module.context,
+                    max_loop_iterations=self.max_loop_iterations,
+                    max_call_depth=self.max_call_depth,
+                )
+                return module_interpreter._call_user_function(function, args)
             args = [self._evaluate(arg) for arg in node.arguments]
             builtin = self.context.builtins.get(name)
             if builtin is not None:
