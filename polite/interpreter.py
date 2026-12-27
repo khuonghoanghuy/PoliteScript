@@ -102,9 +102,29 @@ class Interpreter:
             raise RuntimeError(f"{type(signal).__name__} can only be used inside a loop") from None
         return self.context.out
 
+    def _attach_source_location(self, error: Exception, statement) -> None:
+        span = getattr(statement, "span", None)
+        if span is None or span.filename is None or getattr(error, "source_location", None):
+            return
+        location = f"{span.filename}:{span.start_line}:{span.start_column}"
+        error.filename = span.filename
+        error.line = span.start_line
+        error.column = span.start_column
+        error.source_location = location
+        error.args = (f"{location}: {error}",)
+
     def _execute_block(self, statements) -> None:
         for statement in statements:
-            self._execute(statement)
+            try:
+                self._execute(statement)
+            except (ReturnSignal, BreakSignal, ContinueSignal):
+                raise
+            except ThrowSignal as signal:
+                self._attach_source_location(signal.error, statement)
+                raise
+            except Exception as error:
+                self._attach_source_location(error, statement)
+                raise
 
     def _execute(self, node) -> None:
         ctx = self.context
