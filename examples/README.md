@@ -12,7 +12,7 @@ Run AST-compatible examples with the newer interpreter:
 python -m polite examples/03_control_flow/control_flow.polite
 ```
 
-Examples that use filesystem access require the explicit `--allow-fs` flag. File paths are resolved relative to the script file and confined to its sandbox directory. All checked-in examples are included in the AST acceptance suite; `polite_runner.py` remains available for legacy-only programs.
+Examples that use filesystem access require the explicit `--allow-fs` flag. File paths are resolved relative to the script file and confined to its sandbox directory. All checked-in examples are included in the AST acceptance suite; `polite_runner.py --legacy` remains available for explicitly retained legacy-only programs.
 
 ## Example map
 
