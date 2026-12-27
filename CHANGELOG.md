@@ -46,7 +46,7 @@
 ## v0.0.2-dev
 
 ### Added
-- Added a dedicated lexer with token kinds, escaped string handling, comments, and source line/column locations.
+- Added a dedicated lexer with token kinds, escaped string handling, comments, numbers, identifiers, and source line/column locations.
 - Added a Pratt expression parser with explicit operator precedence and left associativity.
 - Added AST nodes for literals, names, unary/binary expressions, calls, variables, print, return, conditionals, loops, break, and continue.
 - Added opt-in `polite.parse(source)` frontend API and frontend regression tests.
@@ -73,4 +73,4 @@
 
 ### Notes
 - This is an early pre-release. Language features listed as planned in TODO.md are not implied to be implemented.
-- JSON helpers and typed list/sprite-sheet APIs remain outside this release.
+- JSON helpers and typed list APIs remain outside this release.
