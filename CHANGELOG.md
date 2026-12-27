@@ -13,10 +13,11 @@
 - Expanded AST acceptance tests to execute every repository example and verify the file I/O example round trip.
 - Added differential tests against the legacy runtime for implemented legacy constructs; both runtime paths agree across the compatibility fixtures.
 - Added numeric range bounds with `boundTo [minimum, maximum]` and explicit diagnostics for deprecated target-scope bounds and split conditional aliases.
+- Switched the default `polite_runner.py` CLI to AST after the acceptance matrix passed; the legacy runtime remains available with `--legacy`.
 - Kept the legacy compatibility matrix as a separate gate before changing the default runtime.
 
 ### Migration focus
-- Complete AST runtime compatibility, typed execution, module loading, comments/tracing, throw semantics, and acceptance coverage.
+- Retain the legacy runtime as an explicit fallback while monitoring compatibility and collecting representative performance measurements.
 
 ## v0.0.5-dev
 
