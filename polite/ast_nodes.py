@@ -1,50 +1,64 @@
 """Small AST node definitions for PoliteScript."""
-from dataclasses import dataclass
-from typing import Any, Tuple
+from dataclasses import dataclass, field
+from typing import Any, Optional, Tuple
+
+
+@dataclass(frozen=True)
+class SourceSpan:
+    filename: Optional[str]
+    start_line: int
+    start_column: int
+    end_line: int
+    end_column: int
 
 
 @dataclass
-class Program:
+class Node:
+    span: Optional[SourceSpan] = field(default=None, kw_only=True)
+
+
+@dataclass
+class Program(Node):
     statements: Tuple[Any, ...]
 
 
 @dataclass
-class Literal:
+class Literal(Node):
     value: Any
 
 
 @dataclass
-class Name:
+class Name(Node):
     identifier: str
 
 
 @dataclass
-class Unary:
+class Unary(Node):
     operator: str
     operand: Any
 
 
 @dataclass
-class Binary:
+class Binary(Node):
     left: Any
     operator: str
     right: Any
 
 
 @dataclass
-class Call:
+class Call(Node):
     callee: Any
     arguments: Tuple[Any, ...]
 
 
 @dataclass
-class Parameter:
+class Parameter(Node):
     name: str
     type_name: str = "Dynamic"
 
 
 @dataclass
-class FunctionDef:
+class FunctionDef(Node):
     name: str
     parameters: Tuple[Parameter, ...]
     body: Tuple[Any, ...]
@@ -52,53 +66,53 @@ class FunctionDef:
 
 
 @dataclass
-class Let:
+class Let(Node):
     name: str
     value: Any
     is_private: bool = False
 
 
 @dataclass
-class SetVar:
+class SetVar(Node):
     name: str
     value: Any
 
 
 @dataclass
-class Print:
+class Print(Node):
     value: Any
 
 
 @dataclass
-class Return:
+class Return(Node):
     value: Any = None
 
 
 @dataclass
-class Break:
+class Break(Node):
     pass
 
 
 @dataclass
-class Continue:
+class Continue(Node):
     pass
 
 
 @dataclass
-class If:
+class If(Node):
     condition: Any
     body: Tuple[Any, ...]
     otherwise: Tuple[Any, ...] = ()
 
 
 @dataclass
-class While:
+class While(Node):
     condition: Any
     body: Tuple[Any, ...]
 
 
 @dataclass
-class For:
+class For(Node):
     variable: str
     start: Any
     stop: Any
@@ -106,13 +120,13 @@ class For:
 
 
 @dataclass
-class Case:
+class Case(Node):
     value: Any
     body: Tuple[Any, ...]
 
 
 @dataclass
-class Switch:
+class Switch(Node):
     value: Any
     cases: Tuple[Case, ...]
     otherwise: Tuple[Any, ...] = ()
