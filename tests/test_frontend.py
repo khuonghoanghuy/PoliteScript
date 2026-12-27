@@ -16,7 +16,7 @@ class LexerTests(unittest.TestCase):
         self.assertEqual(tokens[1].value, "line\nnext")
 
     def test_tracks_line_and_column(self):
-        token = tokenize("PleasePrint 1\n  @")[0]
+        token = tokenize("PleasePrint 1")[0]
         self.assertEqual((token.line, token.column), (1, 1))
         with self.assertRaises(LexerError) as caught:
             tokenize("PleasePrint 1\n  @")
