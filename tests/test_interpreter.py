@@ -249,6 +249,8 @@ class ASTInterpreterTests(unittest.TestCase):
             ), ["42"])
             with self.assertRaises(PolitenessAccessError):
                 run_ast('PleasePrint PleaseRunModule(Helper, "Hidden")', context=context)
+            run_ast('PleaseGetModule "helper.polite" as Alias', context=context)
+            self.assertIs(context.modules["Helper"], context.modules["Alias"])
 
     def test_ast_module_sandbox_and_circular_import_guards(self):
         with TemporaryDirectory() as folder:
