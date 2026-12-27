@@ -43,6 +43,68 @@ class ASTInterpreterTests(unittest.TestCase):
         )
         self.assertEqual(run_ast(source), ["1", "2", "4"])
 
+    def test_if_ifelse_else_execution(self):
+        source = (
+            "PleaseLet value = 2\\n"
+            "PleaseIf value == 1 then:\\n"
+            "PleasePrint 10\\n"
+            "PleaseIfElse value == 2 then:\\n"
+            "PleasePrint 20\\n"
+            "PleaseElse then:\\n"
+            "PleasePrint 30\\n"
+            "PleaseEnd"
+        )
+        self.assertEqual(run_ast(source), ["20"])
+
+    def test_for_inclusive_ascending_and_descending(self):
+        ascending = (
+            "PleaseFor i = 1 to 3 then:\\n"
+            "PleasePrint i\\n"
+            "PleaseEnd"
+        )
+        descending = (
+            "PleaseFor i = 3 to 1 then:\\n"
+            "PleasePrint i\\n"
+            "PleaseEnd"
+        )
+        self.assertEqual(run_ast(ascending), ["1", "2", "3"])
+        self.assertEqual(run_ast(descending), ["3", "2", "1"])
+
+    def test_for_loop_limit_and_integer_bounds(self):
+        with self.assertRaisesRegex(RuntimeError, "iteration limit"):
+            Interpreter(max_loop_iterations=2).run(parse(
+                "PleaseFor i = 1 to 3 then:\\nPleasePrint i\\nPleaseEnd"
+            ))
+        with self.assertRaisesRegex(TypeError, "integers"):
+            run_ast("PleaseFor i = 1.5 to 3 then:\\nPleaseEnd")
+
+    def test_switch_case_and_default(self):
+        source = (
+            "PleaseLet value = 2\\n"
+            "PleaseSwitch value then:\\n"
+            "Case 1:\\n"
+            "PleasePrint 10\\n"
+            "Case 2:\\n"
+            "PleasePrint 20\\n"
+            "PleaseElse:\\n"
+            "PleasePrint 30\\n"
+            "PleaseEnd"
+        )
+        self.assertEqual(run_ast(source), ["20"])
+        self.assertEqual(run_ast(source.replace("= 2", "= 9")), ["30"])
+
+    def test_loop_control_cannot_escape_a_function(self):
+        source = (
+            "PleaseCreateFunction Bad():\\n"
+            "PleaseBreak\\n"
+            "PleaseEnd\\n"
+            "PleaseWhile Yes then:\\n"
+            "Bad()\\n"
+            "PleaseEnd"
+        )
+        with self.assertRaisesRegex(RuntimeError, "function boundary"):
+            run_ast(source)
+
     def test_loop_limit(self):
         context = RuntimeContext()
         interpreter = Interpreter(context, max_loop_iterations=3)
