@@ -102,4 +102,4 @@ python benchmarks/bench_frontend.py
 python benchmarks/bench_interpreter.py
 ```
 
-See [examples/README.md](examples/README.md) for runnable legacy-runtime examples and [TODO.md](TODO.md) for the migration plan.
+See [examples/README.md](examples/README.md) for the example catalog. The dedicated `examples/03_control_flow/control_flow.polite` program demonstrates the v0.0.4-dev AST control-flow syntax; other examples retain compatibility-runtime features where needed. See [TODO.md](TODO.md) for the migration plan.
