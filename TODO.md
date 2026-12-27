@@ -29,8 +29,8 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Identify unsupported legacy-only syntax and either implement it in AST or explicitly deprecate it with migration notes.
 - [x] Add end-to-end AST execution coverage for every existing repository example.
 - [x] Add differential compatibility tests for implemented legacy constructs: arithmetic, functions, if/while, typed/safe execution, modules, private access, comments/tracing, sleep, throw, and sandboxed file I/O.
-- [ ] Resolve or explicitly deprecate legacy-only `boundTo` / `BoundRule.target_scope` behavior.
-- [ ] Decide and document whether the legacy split conditional aliases (`Please If`, `Please Else`, `Please End`) remain supported or are deprecated.
+- [x] Port numeric range `boundTo [minimum, maximum]`; reject the unused target-scope form with a migration diagnostic.
+- [x] Deprecate legacy split conditional aliases (`Please If`, `Please Else`, `Please End`) with a migration diagnostic pointing to the standardized keywords.
 - [ ] Establish v0.0.1 execution benchmarks for representative scripts.
 - [ ] Compare AST execution against the legacy runtime on identical workloads.
 - [ ] Profile representative workloads before optimizing; prioritize scope lookup, dispatch, and allocation only when measurements justify it.
