@@ -34,7 +34,7 @@ class RuntimeContext:
     builtins: Dict[str, Callable[..., Any]] = field(default_factory=dict)
     functions: Dict[str, ast.FunctionDef] = field(default_factory=dict)
     private_variables: set = field(default_factory=set)
-    bounds: Dict[str, BoundRule] = field(default_factory=dict)
+    scope_bounds: List[Dict[str, BoundRule]] = field(default_factory=lambda: [{}])
     modules: Dict[str, Any] = field(default_factory=dict)
     module_cache: Dict[Path, Any] = field(default_factory=dict)
     loading_modules: set = field(default_factory=set)
@@ -50,8 +50,8 @@ class RuntimeContext:
 
     def define(self, name: str, value: Any, is_private: bool = False, bound=None) -> None:
         if bound is not None:
-            self.bounds[name] = BoundRule(min_val=bound.minimum, max_val=bound.maximum)
-        rule = self.bounds.get(name)
+            self.scope_bounds[-1][name] = BoundRule(min_val=bound.minimum, max_val=bound.maximum)
+        rule = self.scope_bounds[-1].get(name)
         if rule is not None:
             value = rule.apply(value, name)
         self.scopes[-1][name] = value
@@ -62,13 +62,16 @@ class RuntimeContext:
                 self.private_variables.discard(name)
 
     def assign(self, name: str, value: Any, bound=None) -> None:
-        if bound is not None:
-            self.bounds[name] = BoundRule(min_val=bound.minimum, max_val=bound.maximum)
-        rule = self.bounds.get(name)
-        if rule is not None:
-            value = rule.apply(value, name)
-        for scope in reversed(self.scopes):
+        for index in range(len(self.scopes) - 1, -1, -1):
+            scope = self.scopes[index]
             if name in scope:
+                if bound is not None:
+                    self.scope_bounds[index][name] = BoundRule(
+                        min_val=bound.minimum, max_val=bound.maximum
+                    )
+                rule = self.scope_bounds[index].get(name)
+                if rule is not None:
+                    value = rule.apply(value, name)
                 scope[name] = value
                 return
         raise NameError("Cannot PleaseSet undefined variable: " + name)
@@ -274,6 +277,7 @@ class Interpreter:
 
         self._call_depth += 1
         self.context.scopes.append(local_scope)
+        self.context.scope_bounds.append({})
         try:
             try:
                 self._execute_block(function.body)
@@ -286,6 +290,7 @@ class Interpreter:
             return None
         finally:
             self.context.scopes.pop()
+            self.context.scope_bounds.pop()
             self._call_depth -= 1
 
     def _evaluate(self, node) -> Any:
