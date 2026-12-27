@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.0.5-dev
+
+### Migration focus
+- Consolidate execution on the AST interpreter, with legacy removal gated by compatibility acceptance tests.
+- Complete AST parity for typed execution, modules, comments/tracing, throw semantics, source-aware diagnostics, logical expressions, and parser diagnostics.
+- No legacy runtime code is removed until the acceptance matrix and migration tests pass.
+
+
 ## v0.0.4-dev
 
 ### Added
