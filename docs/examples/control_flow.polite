@@ -1,0 +1,41 @@
+# PoliteScript v0.0.4-dev control-flow showcase
+# Run: python -m polite examples/03_control_flow/control_flow.polite
+
+PleaseLet score = 86
+PleaseIf score >= 90 then:
+    PleasePrint "Grade: A"
+PleaseIfElse score >= 80 then:
+    PleasePrint "Grade: B"
+PleaseIfElse score >= 70 then:
+    PleasePrint "Grade: C"
+PleaseElse then:
+    PleasePrint "Keep practicing."
+PleaseEnd
+
+PleasePrint "Ascending loop:"
+PleaseFor number = 1 to 3 then:
+    PleasePrint number
+PleaseEnd
+
+PleasePrint "Descending loop:"
+PleaseFor number = 3 to 1 then:
+    PleasePrint number
+PleaseEnd
+
+PleaseLet countdown = 3
+PleaseWhile countdown > 0 then:
+    PleasePrint countdown
+    PleaseSet countdown = countdown - 1
+PleaseEnd
+
+PleaseLet status = 404
+PleaseSwitch status then:
+    Case 200:
+        PleasePrint "Request successful"
+    Case 404:
+        PleasePrint "Page not found"
+    Case 500:
+        PleasePrint "Server error"
+    PleaseElse:
+        PleasePrint "Unknown status"
+PleaseEnd
