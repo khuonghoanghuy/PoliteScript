@@ -177,16 +177,23 @@
 
       <section class="section" id="examples">
         <div class="section-heading"><div><div class="eyebrow">FROM THE REPOSITORY</div><h2>Examples</h2></div><span class="section-index">06</span></div>
-        <p class="muted">Small programs grouped by topic. Open the source files to see the complete examples.</p>
+        <p class="muted">Pick a program to inspect its complete source here. The viewer works on mobile and desktop, with syntax colors and one-tap copy.</p>
         <div class="examples-grid">
-          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/01_getting_started/hello_world.polite" target="_blank" rel="noreferrer"><span class="example-icon">01</span><div><h3>Hello World</h3><p>First output statements.</p><small>Getting started ↗</small></div></a>
-          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/02_math/math_tools.polite" target="_blank" rel="noreferrer"><span class="example-icon">02</span><div><h3>Math tools</h3><p>Built-in math helpers and constants.</p><small>Math ↗</small></div></a>
-          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/03_control_flow/control_flow.polite" target="_blank" rel="noreferrer"><span class="example-icon">03</span><div><h3>Control flow</h3><p>Conditions, loops, switch and cases.</p><small>AST interpreter · v0.0.4-dev ↗</small></div></a>
-          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/04_functions/greetings.polite" target="_blank" rel="noreferrer"><span class="example-icon">04</span><div><h3>Greetings</h3><p>Typed parameters and return values.</p><small>Functions ↗</small></div></a>
-          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/07_strings_and_builtins/text_tools.polite" target="_blank" rel="noreferrer"><span class="example-icon">05</span><div><h3>Text tools</h3><p>String helpers and nested calls.</p><small>Built-ins ↗</small></div></a>
-          <a class="example-card" href="https://github.com/khuonghoanghuy/PoliteScript/tree/main/examples/08_file_io" target="_blank" rel="noreferrer"><span class="example-icon">06</span><div><h3>File IO</h3><p>Sandboxed file read and write examples.</p><small>Filesystem ↗</small></div></a>
+          <button class="example-card example-pick active" type="button" data-example="hello_world"><span class="example-icon">01</span><div><h3>Hello World</h3><p>First output statements.</p><small>Getting started</small></div></button>
+          <button class="example-card example-pick" type="button" data-example="math_tools"><span class="example-icon">02</span><div><h3>Math tools</h3><p>Built-in math helpers and constants.</p><small>Math</small></div></button>
+          <button class="example-card example-pick" type="button" data-example="control_flow"><span class="example-icon">03</span><div><h3>Control flow</h3><p>Conditions, loops, switch and cases.</p><small>AST interpreter · v0.0.4-dev</small></div></button>
+          <button class="example-card example-pick" type="button" data-example="greetings"><span class="example-icon">04</span><div><h3>Greetings</h3><p>Typed parameters and return values.</p><small>Functions</small></div></button>
+          <button class="example-card example-pick" type="button" data-example="text_tools"><span class="example-icon">05</span><div><h3>Text tools</h3><p>String helpers and nested calls.</p><small>Built-ins</small></div></button>
+          <button class="example-card example-pick" type="button" data-example="read_note"><span class="example-icon">06</span><div><h3>Read a note</h3><p>Sandboxed file access.</p><small>Filesystem · Legacy runtime</small></div></button>
         </div>
-        <div class="note">The dedicated control-flow example targets the AST interpreter. Some other examples use legacy compatibility features and should be run with <code>polite_runner.py</code>. See <a href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/examples/README.md" target="_blank" rel="noreferrer">examples/README.md</a> for details.</div>
+        <div class="code-viewer">
+          <div class="viewer-toolbar"><label for="example-select">Currently viewing</label><select id="example-select">
+            <option value="hello_world">hello_world.polite</option><option value="math_tools">math_tools.polite</option><option value="control_flow">control_flow.polite</option><option value="greetings">greetings.polite</option><option value="text_tools">text_tools.polite</option><option value="read_note">read_note.polite</option>
+          </select><button class="copy-button" id="example-copy" type="button">Copy code</button></div>
+          <pre class="source-code"><code id="example-code" aria-live="polite">Loading example…</code></pre>
+          <div class="viewer-foot"><span id="example-meta">.polite source</span><span>Read-only preview</span></div>
+        </div>
+        <div class="note">These previews are static copies inside <code>docs/examples/</code>, so the website does not need to contact GitHub to display them. Keep them in sync when the corresponding repository examples change. The control-flow sample targets the AST interpreter; file IO uses the legacy compatibility runtime.</div>
       </section>
 
       <section class="section" id="project">
