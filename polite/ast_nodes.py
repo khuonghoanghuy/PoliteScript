@@ -70,12 +70,14 @@ class Let(Node):
     name: str
     value: Any
     is_private: bool = False
+    bound: Any = None
 
 
 @dataclass
 class SetVar(Node):
     name: str
     value: Any
+    bound: Any = None
 
 
 @dataclass
