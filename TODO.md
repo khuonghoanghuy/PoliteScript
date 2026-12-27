@@ -16,9 +16,9 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [x] Use PleaseIf, PleaseIfElse, PleaseElse, and PleaseEnd for conditional chains.
 - [x] Implement inclusive integer PleaseFor loops with ascending/descending bounds and loop limits.
 - [x] Implement PleaseSwitch with ordered Case matching and an optional PleaseElse default.
-- [ ] Enforce private access across AST modules when module loading is implemented.
+- [x] Enforce private function access across AST module boundaries.
 - [ ] Build and pass the AST compatibility acceptance suite; only then make AST execution the default.
-- [ ] Add typed execution, module loading, comments/tracing, and throw semantics to the AST.
+- [x] Add typed execution, sandboxed AST module loading, comments/tracing, and throw semantics to the AST.
 - [x] Add filename-aware lexer/parser diagnostics and source spans to AST nodes.
 - [x] Add `And`, `Or`, and `Not` with boolean-only operands, documented precedence, parentheses, and short-circuit evaluation.
 - [x] Keep parser diagnostics consistently fail-fast with filename, line, and column context.
@@ -45,7 +45,7 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Test ShouldInt, ShouldString, ShouldFloat, and ShouldDynamic guards.
 - [ ] Implement or remove the currently unused BoundRule.target_scope behavior.
 - [ ] Make PleaseExecute* and PleaseSafeExecute* conversion rules consistent and documented.
-- [ ] Enforce sandbox boundaries for module imports as well as file I/O.
+- [x] Enforce sandbox boundaries for module imports as well as file I/O.
 - [ ] Test circular imports, caching, aliases, and private access.
 - [ ] Clarify allow_shell: implement a restricted API only if intended, otherwise remove the unused permission.
 - [ ] Test filesystem access is denied unless --allow-fs is enabled.
