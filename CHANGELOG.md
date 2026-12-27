@@ -2,6 +2,11 @@
 
 ## v0.0.5-dev
 
+### Added
+- Added `And`, `Or`, and `Not` to AST boolean expressions with explicit precedence and parenthesized grouping.
+- Added strict `Yes` / `No` operand validation and short-circuit evaluation for `And` and `Or`.
+- Added regression coverage for precedence, negation, grouping, short-circuiting, and malformed expressions.
+
 ### Migration focus
 - Consolidate execution on the AST interpreter, with legacy removal gated by compatibility acceptance tests.
 - Complete AST parity for typed execution, modules, comments/tracing, throw semantics, source-aware diagnostics, logical expressions, and parser diagnostics.
