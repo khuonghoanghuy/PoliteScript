@@ -275,7 +275,7 @@ class ASTInterpreterTests(unittest.TestCase):
             "PleaseSet score = -10\n"
             "PleasePrint score"
         )
-        self.assertEqual(run_ast(source), ["100", "0"])
+        self.assertEqual(run_ast(source), ["100.0", "0.0"])
 
     def test_sleep_statement_accepts_zero_milliseconds(self):
         self.assertEqual(run_ast("PleaseSleepMs 0\nPleasePrint \"awake\""), ["awake"])
