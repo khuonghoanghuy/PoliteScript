@@ -86,7 +86,7 @@ class ASTLegacyCompatibilityTests(unittest.TestCase):
             private_call = 'PleaseGetModule "math.polite" as Math\nPleasePrint PleaseRunModule(Math, "Hidden")'
             with self.assertRaises(PolitenessAccessError):
                 self.run_ast_in(private_call, root)
-            with self.assertRaises(PolitenessThrowError.__bases__[0]):
+            with self.assertRaises(PolitenessAccessError):
                 self.run_legacy(private_call, root)
 
     def test_sandboxed_file_io_matches(self):
