@@ -1,6 +1,6 @@
 # PoliteScript examples
 
-Run compatibility-runtime examples from the repository root:
+Run any checked-in example from the repository root with the AST interpreter:
 
 ```bash
 python polite_runner.py examples/01_getting_started/hello_world.polite
@@ -12,7 +12,7 @@ Run AST-compatible examples with the newer interpreter:
 python -m polite examples/03_control_flow/control_flow.polite
 ```
 
-Examples that use filesystem access require the explicit `--allow-fs` flag. File paths are resolved relative to the example file's directory and confined to its sandbox directory.
+Examples that use filesystem access require the explicit `--allow-fs` flag. File paths are resolved relative to the script file and confined to its sandbox directory. All checked-in examples are included in the AST acceptance suite; `polite_runner.py` remains available for legacy-only programs.
 
 ## Example map
 
@@ -27,4 +27,4 @@ Examples that use filesystem access require the explicit `--allow-fs` flag. File
 | `07_strings_and_builtins/` | String helpers and nested calls |
 | `08_file_io/` | Sandboxed file operations |
 
-The dedicated `control_flow.polite` example targets the AST interpreter and demonstrates the v0.0.4-dev control-flow grammar. The remaining examples preserve compatibility-runtime demonstrations where they use legacy-only statements or APIs; their block delimiters and conditional keywords have been updated to the current `Please...` spelling.
+The `control_flow.polite` example demonstrates the complete current control-flow grammar. Every example in this folder is exercised by the AST acceptance suite.
