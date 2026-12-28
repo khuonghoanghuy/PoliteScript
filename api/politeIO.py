@@ -1,23 +1,58 @@
+"""File and environment helpers exposed by the runtime."""
 import os
 from pathlib import Path
 
 
-def _resolve_sandbox(api, rel: str) -> Path:
+_FILE_IO_DISABLED = "File I/O disabled (use --allow-fs)"
+
+
+def _resolve_sandbox(api, relative_path: str) -> Path:
     root = api.permissions.sandbox_root.resolve()
-    target = (root / rel).resolve()
-    if root not in target.parents and target != root:
-        raise PermissionError(f"Path escapes sandbox: {rel}")
+    target = (root / relative_path).resolve()
+    if target != root and root not in target.parents:
+        raise PermissionError(f"Path escapes sandbox: {relative_path}")
     return target
+
+
+def _require_file_access(api) -> None:
+    if not api.permissions.allow_fs:
+        raise PermissionError(_FILE_IO_DISABLED)
+
+
+def _file_exists(api, relative_path: str) -> bool:
+    if not api.permissions.allow_fs:
+        return False
+    return _resolve_sandbox(api, str(relative_path)).exists()
+
+
+def _read_file(api, relative_path: str) -> str:
+    _require_file_access(api)
+    path = _resolve_sandbox(api, str(relative_path))
+    return path.read_text(encoding="utf-8")
+
+
+def _write_file(api, relative_path: str, content: object) -> bool:
+    _require_file_access(api)
+    path = _resolve_sandbox(api, str(relative_path))
+    path.write_text(str(content), encoding="utf-8")
+    return True
+
+
+def _hello_world(api, mode="print") -> bool:
+    if str(mode).lower() != "print":
+        return False
+    api.out.append("Hello, World!")
+    return True
 
 
 def register(api) -> None:
     api.builtins.update({
-        "HelloWorld": lambda mode="print": (api.out.append("Hello, World!") or True) if str(mode).lower() == "print" else False,
-        "Len": lambda x: len(x),
-        "Upper": lambda s: str(s).upper(),
-        "Lower": lambda s: str(s).lower(),
-        "Env": lambda k, default="": os.environ.get(str(k), default),
-        "FileExists": lambda rel: _resolve_sandbox(api, str(rel)).exists() if api.permissions.allow_fs else False,
-        "ReadFile": lambda rel: (_resolve_sandbox(api, str(rel)).read_text(encoding="utf-8") if api.permissions.allow_fs else (_ for _ in ()).throw(PermissionError("File I/O disabled (use --allow-fs)"))),
-        "WriteFile": lambda rel, text: (_resolve_sandbox(api, str(rel)).write_text(str(text), encoding="utf-8") or True) if api.permissions.allow_fs else (_ for _ in ()).throw(PermissionError("File I/O disabled (use --allow-fs)")),
+        "HelloWorld": lambda mode="print": _hello_world(api, mode),
+        "Len": len,
+        "Upper": lambda value: str(value).upper(),
+        "Lower": lambda value: str(value).lower(),
+        "Env": lambda key, default="": os.environ.get(str(key), default),
+        "FileExists": lambda relative_path: _file_exists(api, relative_path),
+        "ReadFile": lambda relative_path: _read_file(api, relative_path),
+        "WriteFile": lambda relative_path, content: _write_file(api, relative_path, content),
     })
