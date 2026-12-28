@@ -72,7 +72,7 @@
       "Round", "Sign", "Min", "Max", "Clamp", "Lerp", "RandInt", "RandFloat",
       "Pi", "E", "HelloWorld", "Len", "Upper", "Lower", "Env", "FileExists",
       "ReadFile", "WriteFile", "IsSafe", "UnwrapSafe", "SafeError",
-      "ToSafeInt", "ToSafeFloat", "ToSafeString"
+      "ToSafeInt", "ToSafeFloat", "ToSafeString", "PleaseJSONParse", "PleaseJSONStringify"
     ]);
     const pattern = /#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|==|!=|<=|>=|[+\-*/%=<>]/g;
     return source.replace(pattern, token => {
