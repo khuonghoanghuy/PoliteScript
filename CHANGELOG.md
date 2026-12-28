@@ -13,8 +13,6 @@
 
 ## v0.0.7-dev
 
-## v0.0.7-dev
-
 ### Added
 - Added `PleaseJSONParse` and `PleaseJSONStringify` AST built-ins for JSON-compatible values.
 - Added structured JSON errors with line/column diagnostics for invalid input and clear serialization failure messages.
