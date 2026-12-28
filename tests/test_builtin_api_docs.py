@@ -11,7 +11,7 @@ class BuiltinAPIDocumentationTests(unittest.TestCase):
             Path(__file__).resolve().parents[1] / "docs" / "api.html"
         ).read_text(encoding="utf-8")
         documented_names = set(
-            re.findall(r"<code>([A-Za-z][A-Za-z0-9_]*)\\s*\\(", api_reference)
+            re.findall(r"<code>([A-Za-z][A-Za-z0-9_]*)\s*\(", api_reference)
         )
         registered_names = set(RuntimeContext().builtins)
 
