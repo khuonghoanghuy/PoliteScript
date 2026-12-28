@@ -73,6 +73,16 @@ class JSONAPITests(unittest.TestCase):
         with self.assertRaisesRegex(PolitenessJSONError, "circular"):
             RuntimeContext().builtins["PleaseJSONStringify"](value)
 
+    def test_stringify_rejects_nested_non_finite_numbers(self):
+        value = {"items": [1, {"value": math.inf}]}
+        with self.assertRaisesRegex(PolitenessJSONError, "non-finite"):
+            RuntimeContext().builtins["PleaseJSONStringify"](value)
+
+    def test_stringify_rejects_nested_unsupported_values(self):
+        value = {"items": [1, object()]}
+        with self.assertRaisesRegex(PolitenessJSONError, "not JSON-serializable"):
+            RuntimeContext().builtins["PleaseJSONStringify"](value)
+
     def test_ast_script_can_parse_and_serialize_json(self):
         source = (
             'PleaseLet payload = PleaseJSONParse("{\\\"name\\\":\\\"PoliteScript\\\",\\\"enabled\\\":true}")\n'
