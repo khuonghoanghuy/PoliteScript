@@ -1,7 +1,10 @@
-from . import politeFunc, politeIO, politeJSON, politeMath, politeModule, politeTypes
+"""Register the built-in API modules used by PoliteScript runtimes."""
+
+from . import politeIO, politeJSON, politeMath, politeTypes
 
 
 def load_all_apis(api) -> None:
+    """Register runtime built-ins on an API-compatible context."""
     politeTypes.register(api)
     politeMath.register(api)
     politeIO.register(api)
