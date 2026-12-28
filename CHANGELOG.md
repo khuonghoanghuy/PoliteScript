@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.0.8-dev
+
+### Added
+- Completed the built-in API reference for all 35 functions registered by `politeTypes`, `politeMath`, `politeIO`, and `politeJSON`.
+- Added a registry-to-documentation test so newly registered API built-ins cannot silently go undocumented.
+- Expanded built-in API descriptions with signatures, defaults, return behavior, permission requirements, and conversion/error details.
+
+### Verified
+- Revalidated `PleaseJSONParse` and `PleaseJSONStringify` as AST built-ins with structured `PolitenessJSONError` messages.
+- Expanded JSON edge-case coverage for nested unsupported values and nested non-finite numbers.
+
+## v0.0.7-dev
+
 ## v0.0.7-dev
 
 ### Added
