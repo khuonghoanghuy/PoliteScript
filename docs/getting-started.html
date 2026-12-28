@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131a">
+  <meta name="description" content="Install PoliteScript and run your first program with the AST interpreter.">
+  <title>Getting started · PoliteScript</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">P</span><span>PoliteScript</span></a>
+  <nav class="topnav" aria-label="Main navigation">
+    <a href="index.html">Overview</a><a href="getting-started.html" aria-current="page">Getting started</a><a href="api.html">API reference</a><a href="index.html#examples">Examples</a><a href="changelog.html">Changelog</a>
+    <a class="github-link" href="https://github.com/khuonghoanghuy/PoliteScript" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </nav>
+  <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
+</header>
+<div class="layout page-layout"><main>
+  <section class="hero page-hero">
+    <div class="eyebrow">START HERE · v0.0.7-DEV</div>
+    <h1>Getting started</h1>
+    <p class="hero-copy">Set up the interpreter, run your first <code>.polite</code> file, and learn which runtime to use.</p>
+    <div class="hero-actions"><a class="button primary" href="#first-program">Run your first program ↓</a><a class="button secondary" href="index.html">← Overview</a></div>
+  </section>
+
+  <section class="section" id="requirements">
+    <div class="section-heading"><div><div class="eyebrow">01 · REQUIREMENTS</div><h2>Before you begin</h2></div><span class="section-index">01</span></div>
+    <div class="two-column">
+      <article class="panel"><h3>Python 3.10 or newer</h3><p class="muted small">The current CI matrix verifies Python 3.10, 3.11, and 3.12. Newer compatible Python versions may also work.</p><pre><code>python --version</code></pre></article>
+      <article class="panel"><h3>No core dependencies</h3><p class="muted small">The core interpreter and current test workflow do not require third-party Python packages. A separate package installation step is not needed.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="section-heading"><div><div class="eyebrow">02 · INSTALLATION</div><h2>Get the source</h2></div><span class="section-index">02</span></div>
+    <p class="muted">PoliteScript is currently run from its Git repository. A PyPI package is not published yet.</p>
+    <article class="panel"><h3>Clone the repository</h3><pre><code>git clone https://github.com/khuonghoanghuy/PoliteScript.git
+cd PoliteScript</code></pre><p class="muted small">You are ready to run the interpreter from the repository directory.</p></article>
+  </section>
+
+  <section class="section" id="first-program">
+    <div class="section-heading"><div><div class="eyebrow">03 · YOUR FIRST SCRIPT</div><h2>Hello, PoliteScript</h2></div><span class="section-index">03</span></div>
+    <p class="muted">Create a file named <code>hello.polite</code> and add these statements:</p>
+    <div class="wide-code"><pre><code><span class="comment"># hello.polite</span>
+<span class="keyword">PleaseLet</span> name = <span class="string">"Ada"</span>
+<span class="keyword">PleasePrint</span> <span class="string">"Hello, "</span> + name
+<span class="keyword">PleasePrint</span> <span class="string">"Welcome to PoliteScript."</span></code></pre></div>
+    <article class="panel"><h3>Run it with the default interpreter</h3><pre><code>python -m polite hello.polite</code></pre><p class="muted small">The AST interpreter is the default runtime.</p></article>
+  </section>
+
+  <section class="section" id="runtime">
+    <div class="section-heading"><div><div class="eyebrow">04 · RUNTIME SELECTION</div><h2>AST is the default</h2></div><span class="section-index">04</span></div>
+    <div class="runtime-list">
+      <div><span class="runtime-icon">01</span><div><h3>AST interpreter</h3><p class="muted">Use this for all new scripts. It is selected by both supported command-line entry points unless you explicitly request Legacy.</p><pre><code>python -m polite hello.polite
+python polite_runner.py hello.polite</code></pre></div><span class="tag green">Default</span></div>
+      <div><span class="runtime-icon">02</span><div><h3>Legacy runtime</h3><p class="muted">Deprecated. It remains as a temporary compatibility fallback for older programs and syntax that has not been migrated.</p><pre><code>python polite_runner.py --legacy old_script.polite</code></pre></div><span class="tag amber">Deprecated</span></div>
+    </div>
+    <div class="note"><strong>Migration note:</strong> new examples and documentation should target the AST interpreter. Legacy may be removed in a future release; no removal date is set here.</div>
+  </section>
+
+  <section class="section" id="filesystem">
+    <div class="section-heading"><div><div class="eyebrow">05 · FILE ACCESS</div><h2>Sandboxed filesystem access</h2></div><span class="section-index">05</span></div>
+    <p class="muted">Filesystem access is disabled by default. Pass <code>--allow-fs</code> only when the script needs to read or write files.</p>
+    <article class="panel"><h3>Enable file access</h3><pre><code>python -m polite file_example.polite --allow-fs
+python polite_runner.py file_example.polite --allow-fs</code></pre><p class="muted small">File paths are resolved inside the script sandbox. Paths that escape the sandbox are rejected.</p></article>
+  </section>
+
+  <section class="section" id="next-steps">
+    <div class="section-heading"><div><div class="eyebrow">06 · KEEP EXPLORING</div><h2>Next steps</h2></div><span class="section-index">06</span></div>
+    <div class="two-column">
+      <article class="panel"><h3>Language overview</h3><p class="muted small">Explore variables, conditions, loops, functions, and interactive source examples.</p><p><a class="button secondary" href="index.html#guide">Open language guide →</a></p></article>
+      <article class="panel"><h3>Built-in API</h3><p class="muted small">Browse registered functions, type guards, JSON helpers, and AST statements.</p><p><a class="button secondary" href="api.html">Open API reference →</a></p></article>
+    </div>
+  </section>
+  <footer><span>PoliteScript · Getting started</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Back to top ↑</a></footer>
+</main></div>
+</body>
+</html>
