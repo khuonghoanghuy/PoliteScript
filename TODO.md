@@ -56,12 +56,12 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Review symlink and path traversal behavior.
 
 ## Built-in APIs
-- [ ] Document every builtin registered by the api modules.
-- [ ] Add PleaseJSON parse/serialize helpers with useful errors.
+- [x] Document every builtin registered by the api modules; verify API reference coverage against the runtime registry.
+- [x] Add PleaseJSON parse/serialize helpers with useful errors; cover invalid input, strict JSON constants, Unicode, unsupported values, circular references, and non-finite numbers.
 - [ ] Add list helpers and typed-list behavior, including the proposed PleaseList ShouldInt.
 
 ## Documentation and release
-- [ ] Add syntax and builtin API references.
+- [x] Add syntax and builtin API references, including every currently registered API-module builtin.
 - [x] Document installation and supported Python versions.
 - [x] Add CI for tests and syntax checks.
 - [x] Document installation and supported Python versions (Python 3.10+; CI-tested on 3.10, 3.11, and 3.12).
