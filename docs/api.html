@@ -9,57 +9,58 @@
   <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
 </header>
 <div class="layout page-layout"><main>
-<section class="hero page-hero"><div class="eyebrow">REFERENCE · v0.0.7-dev</div><h1>Built-in API</h1><p class="hero-copy">Search the functions currently registered by PoliteScript's API modules, with parameter signatures and short descriptions.</p><div class="hero-actions"><a class="button secondary" href="index.html">← Overview</a></div></section>
+<section class="hero page-hero"><div class="eyebrow">REFERENCE · v0.0.8-dev</div><h1>Built-in API</h1><p class="hero-copy">Complete reference for all 35 built-ins registered by the four API modules. Each entry documents its signature and runtime behavior.</p><div class="hero-actions"><a class="button secondary" href="index.html">← Overview</a></div></section>
 <section class="section" id="api-reference">
         <div class="section-heading"><div><div class="eyebrow">REFERENCE</div><h2>Built-in API</h2></div><span class="section-index">04</span></div>
-        <p class="muted">Built-ins registered by the current API modules. Call them by name from PoliteScript expressions.</p>
+        <p class="muted">This page documents every built-in currently registered by <code>politeTypes</code>, <code>politeMath</code>, <code>politeIO</code>, and <code>politeJSON</code>. The registry coverage test checks that each registered name appears here.</p>
         <label class="search-box"><span>⌕</span><input id="api-search" type="search" placeholder="Search functions, e.g. Clamp, ReadFile..." autocomplete="off"></label>
         <div class="api-groups">
           <div class="api-group"><div class="api-group-title"><span class="api-symbol purple">ƒ</span><div><h3>Math</h3><p class="muted small">api/politeMath.py</p></div></div><div class="api-grid">
-            <article class="api-card" data-search="add math number"><code>Add(a, b)</code><p>Add two values.</p></article>
-            <article class="api-card" data-search="sub subtract math"><code>Sub(a, b)</code><p>Subtract the second value from the first.</p></article>
-            <article class="api-card" data-search="mul multiply math"><code>Mul(a, b)</code><p>Multiply two values.</p></article>
-            <article class="api-card" data-search="div divide math"><code>Div(a, b)</code><p>Divide; raises an error when the divisor is zero.</p></article>
-            <article class="api-card" data-search="mod modulo remainder"><code>Mod(a, b)</code><p>Return the remainder.</p></article>
-            <article class="api-card" data-search="pow power exponent"><code>Pow(a, b)</code><p>Raise a value to a power.</p></article>
-            <article class="api-card" data-search="abs absolute"><code>Abs(x)</code><p>Return the absolute value.</p></article>
-            <article class="api-card" data-search="floor round down"><code>Floor(x)</code><p>Round down to an integer.</p></article>
-            <article class="api-card" data-search="ceil ceiling round up"><code>Ceil(x)</code><p>Round up to an integer.</p></article>
-            <article class="api-card" data-search="round decimals"><code>Round(x, d=0)</code><p>Round to <code>d</code> decimal places.</p></article>
-            <article class="api-card" data-search="sign positive negative"><code>Sign(x)</code><p>Return -1, 0, or 1 based on the sign.</p></article>
-            <article class="api-card" data-search="min minimum"><code>Min(a, b)</code><p>Return the smaller value.</p></article>
-            <article class="api-card" data-search="max maximum"><code>Max(a, b)</code><p>Return the larger value.</p></article>
-            <article class="api-card" data-search="clamp range limit"><code>Clamp(x, lo, hi)</code><p>Constrain a value to a range.</p></article>
-            <article class="api-card" data-search="lerp interpolate"><code>Lerp(a, b, t)</code><p>Linear interpolation between two values.</p></article>
-            <article class="api-card" data-search="randint random integer"><code>RandInt(a, b)</code><p>Return a random integer in the inclusive range.</p></article>
-            <article class="api-card" data-search="randfloat random decimal"><code>RandFloat()</code><p>Return a random float from 0 up to 1.</p></article>
-            <article class="api-card" data-search="pi circle constant"><code>Pi()</code><p>Return the mathematical constant π.</p></article>
-            <article class="api-card" data-search="e exponential constant"><code>E()</code><p>Return Euler's number.</p></article>
+            <article class="api-card" data-search="add math number"><code>Add(a, b)</code><p>Return <code>a + b</code>. Supports the operand types accepted by the language's addition operator.</p></article>
+            <article class="api-card" data-search="sub subtract math"><code>Sub(a, b)</code><p>Return <code>a - b</code>.</p></article>
+            <article class="api-card" data-search="mul multiply math"><code>Mul(a, b)</code><p>Return <code>a * b</code>.</p></article>
+            <article class="api-card" data-search="div divide math"><code>Div(a, b)</code><p>Return <code>a / b</code>. Raises <code>ZeroDivisionError</code> when <code>b</code> is zero.</p></article>
+            <article class="api-card" data-search="mod modulo remainder"><code>Mod(a, b)</code><p>Return <code>a % b</code>; follows the host numeric remainder behavior.</p></article>
+            <article class="api-card" data-search="pow power exponent"><code>Pow(a, b)</code><p>Return <code>a ** b</code>.</p></article>
+            <article class="api-card" data-search="abs absolute"><code>Abs(x)</code><p>Return the non-negative magnitude of <code>x</code>.</p></article>
+            <article class="api-card" data-search="floor round down"><code>Floor(x)</code><p>Return the greatest integer less than or equal to <code>x</code>.</p></article>
+            <article class="api-card" data-search="ceil ceiling round up"><code>Ceil(x)</code><p>Return the least integer greater than or equal to <code>x</code>.</p></article>
+            <article class="api-card" data-search="round decimals"><code>Round(x, d=0)</code><p>Round <code>x</code> to <code>d</code> decimal places; <code>d</code> defaults to <code>0</code> and is converted to an integer.</p></article>
+            <article class="api-card" data-search="sign positive negative"><code>Sign(x)</code><p>Return <code>-1</code> for negative values, <code>0</code> for zero, or <code>1</code> for positive values.</p></article>
+            <article class="api-card" data-search="min minimum"><code>Min(a, b)</code><p>Return the smaller of the two arguments.</p></article>
+            <article class="api-card" data-search="max maximum"><code>Max(a, b)</code><p>Return the larger of the two arguments.</p></article>
+            <article class="api-card" data-search="clamp range limit"><code>Clamp(x, lo, hi)</code><p>Clamp <code>x</code> between <code>lo</code> and <code>hi</code>. Reversed bounds are swapped automatically.</p></article>
+            <article class="api-card" data-search="lerp interpolate"><code>Lerp(a, b, t)</code><p>Return <code>a + (b - a) * t</code>. Values of <code>t</code> outside 0–1 extrapolate.</p></article>
+            <article class="api-card" data-search="randint random integer"><code>RandInt(a, b)</code><p>Return a random integer from <code>a</code> through <code>b</code>, inclusive. Both bounds are converted to integers.</p></article>
+            <article class="api-card" data-search="randfloat random decimal"><code>RandFloat()</code><p>Return a random float in the half-open interval <code>[0.0, 1.0)</code>.</p></article>
+            <article class="api-card" data-search="pi circle constant"><code>Pi()</code><p>Return the mathematical constant π as a float.</p></article>
+            <article class="api-card" data-search="e exponential constant"><code>E()</code><p>Return Euler's number <code>e</code> as a float.</p></article>
           </div></div>
           <div class="api-group"><div class="api-group-title"><span class="api-symbol blue">↔</span><div><h3>IO and strings</h3><p class="muted small">api/politeIO.py</p></div></div><div class="api-grid">
-            <article class="api-card" data-search="helloworld hello print"><code>HelloWorld(mode="print")</code><p>Append “Hello, World!” to program output when mode is <code>print</code>.</p></article>
-            <article class="api-card" data-search="len length string list"><code>Len(x)</code><p>Return the length of a value.</p></article>
-            <article class="api-card" data-search="upper uppercase string"><code>Upper(s)</code><p>Convert text to uppercase.</p></article>
-            <article class="api-card" data-search="lower lowercase string"><code>Lower(s)</code><p>Convert text to lowercase.</p></article>
-            <article class="api-card" data-search="env environment variable"><code>Env(k, default="")</code><p>Read an environment variable, with a fallback.</p></article>
-            <article class="api-card" data-search="fileexists file exists"><code>FileExists(rel)</code><p>Check for a file inside the script sandbox. Returns false when file access is disabled.</p></article>
-            <article class="api-card" data-search="readfile read file"><code>ReadFile(rel)</code><p>Read UTF-8 text from the sandbox. Requires filesystem permission.</p></article>
-            <article class="api-card" data-search="writefile write save file"><code>WriteFile(rel, text)</code><p>Write UTF-8 text inside the sandbox. Requires filesystem permission.</p></article>
+            <article class="api-card" data-search="helloworld hello print"><code>HelloWorld(mode="print")</code><p>Append <code>Hello, World!</code> to runtime output and return <code>true</code> when <code>mode</code> (default <code>print</code>) is case-insensitively <code>print</code>; otherwise return <code>false</code>.</p></article>
+            <article class="api-card" data-search="len length string list"><code>Len(x)</code><p>Return the host length of a supported value, such as a string, list, or object.</p></article>
+            <article class="api-card" data-search="upper uppercase string"><code>Upper(s)</code><p>Convert <code>value</code> to text, then return its uppercase form.</p></article>
+            <article class="api-card" data-search="lower lowercase string"><code>Lower(s)</code><p>Convert <code>value</code> to text, then return its lowercase form.</p></article>
+            <article class="api-card" data-search="env environment variable"><code>Env(k, default="")</code><p>Read environment variable <code>key</code>. Return <code>default</code> (empty string by default) when it is absent.</p></article>
+            <article class="api-card" data-search="fileexists file exists"><code>FileExists(rel)</code><p>Check whether the resolved path exists inside the sandbox. Returns <code>false</code> when filesystem access is disabled; paths escaping the sandbox are rejected.</p></article>
+            <article class="api-card" data-search="readfile read file"><code>ReadFile(rel)</code><p>Read and return UTF-8 text from a sandbox-confined path. Requires CLI permission <code>--allow-fs</code>.</p></article>
+            <article class="api-card" data-search="writefile write save file"><code>WriteFile(rel, text)</code><p>Convert <code>content</code> to text, write it as UTF-8 inside the sandbox, and return <code>true</code>. Requires <code>--allow-fs</code>.</p></article>
           </div></div>
           <div class="api-group"><div class="api-group-title"><span class="api-symbol blue">{ }</span><div><h3>JSON</h3><p class="muted small">api/politeJSON.py</p></div></div><div class="api-grid">
-            <article class="api-card" data-search="json parse decode object array"><code>PleaseJSONParse(text)</code><p>Parse a JSON string into PoliteScript-compatible values (objects, arrays, strings, numbers, booleans, and null). Invalid input raises a line- and column-aware JSON error.</p></article>
-            <article class="api-card" data-search="json stringify serialize encode"><code>PleaseJSONStringify(value)</code><p>Serialize a JSON-compatible value to compact JSON text. Unicode is preserved; non-finite numbers and unsupported values raise a helpful JSON error.</p></article>
+            <article class="api-card" data-search="json parse decode object array"><code>PleaseJSONParse(text)</code><p>Parse a string into JSON values (object, array, string, number, boolean, or null). Rejects <code>NaN</code> and infinities. Invalid syntax raises <code>PolitenessJSONError</code> with line and column; non-string input gets a type-specific message.</p></article>
+            <article class="api-card" data-search="json stringify serialize encode"><code>PleaseJSONStringify(value)</code><p>Serialize a JSON-compatible value to compact text without ASCII-escaping Unicode. Rejects unsupported values, circular references, and non-finite numbers with <code>PolitenessJSONError</code>.</p></article>
           </div></div>
           <div class="api-group"><div class="api-group-title"><span class="api-symbol green">✓</span><div><h3>Types and safe conversions</h3><p class="muted small">api/politeTypes.py</p></div></div><div class="api-grid">
-            <article class="api-card" data-search="issafe safe value"><code>IsSafe(v)</code><p>Check whether a value is a successful safe conversion result.</p></article>
-            <article class="api-card" data-search="unwrapsafe fallback"><code>UnwrapSafe(v, fb=None)</code><p>Return the converted value or a fallback.</p></article>
-            <article class="api-card" data-search="safeerror error"><code>SafeError(v)</code><p>Return the conversion error text, or an empty string.</p></article>
-            <article class="api-card" data-search="tosafeint integer convert"><code>ToSafeInt(v, fb=0)</code><p>Convert to an integer or return a fallback.</p></article>
-            <article class="api-card" data-search="tosafefloat float convert"><code>ToSafeFloat(v, fb=0.0)</code><p>Convert to a finite float or return a fallback.</p></article>
-            <article class="api-card" data-search="tosafestring string convert"><code>ToSafeString(v, fb="")</code><p>Convert to text or return a fallback.</p></article>
+            <article class="api-card" data-search="issafe safe value"><code>IsSafe(v)</code><p>Return <code>true</code> only when <code>v</code> is a successful internal safe-conversion result; otherwise return <code>false</code>.</p></article>
+            <article class="api-card" data-search="unwrapsafe fallback"><code>UnwrapSafe(v, fb=None)</code><p>For a safe-conversion result, return its value when successful or <code>fb</code> (default <code>None</code>) when unsuccessful. Non-safe inputs pass through unchanged.</p></article>
+            <article class="api-card" data-search="safeerror error"><code>SafeError(v)</code><p>Return the stored error message for a safe-conversion result, or an empty string for success and non-safe inputs.</p></article>
+            <article class="api-card" data-search="tosafeint integer convert"><code>ToSafeInt(v, fb=0)</code><p>Accept an integer or a signed integer string. Booleans and other values fail; return <code>fb</code> (default <code>0</code>) on failure.</p></article>
+            <article class="api-card" data-search="tosafefloat float convert"><code>ToSafeFloat(v, fb=0.0)</code><p>Convert a numeric or float-compatible value to a finite float. Booleans, invalid values, NaN, and infinities fail; return <code>fb</code> (default <code>0.0</code>).</p></article>
+            <article class="api-card" data-search="tosafestring string convert"><code>ToSafeString(v, fb="")</code><p>Convert non-<code>None</code> values to text. <code>None</code> fails and returns <code>fb</code> (default empty string).</p></article>
           </div></div>
         </div>
         <p class="empty-state" id="api-empty" hidden>No matching functions found.</p>
+        <div class="note"><strong>Collection limitation:</strong> JSON objects and arrays can currently be parsed, stored, and serialized again. PoliteScript does not yet provide general collection literals or indexing syntax for deeply manipulating those values. This is tracked separately in <code>TODO.md</code>.</div>
         <div class="note"><strong>Filesystem safety:</strong> <code>ReadFile</code> and <code>WriteFile</code> require <code>--allow-fs</code> in the CLI. Resolved paths are confined to the script sandbox. The AST acceptance suite exercises these APIs across all checked-in examples.</div>
       </section>
 
