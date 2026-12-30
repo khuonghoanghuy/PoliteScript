@@ -20,7 +20,7 @@
 </header>
 <div class="layout page-layout"><main>
   <section class="hero page-hero">
-    <div class="eyebrow">START HERE · v0.0.9-DEV</div>
+    <div class="eyebrow">START HERE · v0.1.0-DEV</div>
     <h1>Getting started</h1>
     <p class="hero-copy">Set up the interpreter, run your first <code>.polite</code> file, and learn which runtime to use.</p>
     <div class="hero-actions"><a class="button primary" href="#first-program">Run your first program ↓</a><a class="button secondary" href="index.html">← Overview</a></div>
@@ -66,6 +66,14 @@ python polite_runner.py hello.polite</code></pre></div><span class="tag green">D
     <p class="muted">Filesystem access is disabled by default. Pass <code>--allow-fs</code> only when the script needs to read or write files.</p>
     <article class="panel"><h3>Enable file access</h3><pre><code>python -m polite file_example.polite --allow-fs
 python polite_runner.py file_example.polite --allow-fs</code></pre><p class="muted small">File paths are resolved inside the script sandbox. Paths that escape the sandbox are rejected.</p></article>
+  </section>
+
+  <section class="section" id="addons">
+    <div class="section-heading"><div><div class="eyebrow">07 · EXTENSIONS</div><h2>Load an addon</h2></div><span class="section-index">07</span></div>
+    <p class="muted">Native PoliteScript and Python addons can be loaded before your main program. Repeat <code>--addon</code> to load more than one.</p>
+    <article class="panel"><h3>Mix native and Python addons</h3><pre><code>python -m polite main.polite \
+  --addon addons/native_tools.polite \
+  --addon addons/python_tools.py</code></pre><p class="muted small">Native addons share the PoliteScript runtime context. Python addons execute in the host process and are not sandboxed.</p><p><a href="addons.html">Read the addon guide →</a></p></article>
   </section>
 
   <section class="section" id="next-steps">
