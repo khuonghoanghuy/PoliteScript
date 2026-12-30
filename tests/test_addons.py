@@ -43,6 +43,17 @@ class AddonLoaderTests(unittest.TestCase):
             self.assertEqual(loader.load(path), loaded)
             self.assertEqual(len(loader.loaded), 1)
 
+    def test_reference_addon_uses_shared_registration_contract(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        addon_path = repository_root / "examples" / "addons" / "hello_addon.py"
+        context = RuntimeContext()
+        loaded = AddonLoader(context).load(addon_path)
+        self.assertEqual(loaded.name, "HelloAddon")
+        self.assertEqual(
+            run_ast('PleasePrint AddonGreet("PoliteScript")', context),
+            ["Hello, PoliteScript! This greeting came from an addon."],
+        )
+
     def test_cli_loads_addon_before_running_script(self):
         with tempfile.TemporaryDirectory() as folder:
             addon = self.write_addon(
