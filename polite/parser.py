@@ -103,16 +103,24 @@ class Parser:
             self._expect("(")
             parameters = []
             if not self._check(")"):
+                saw_default = False
                 while True:
                     type_name = "Dynamic"
                     if self.current.value in self._TYPE_GUARDS:
                         type_name = self._TYPE_GUARDS[self._advance().value]
                         self._expect("(")
                         param_name = self._expect_ident()
+                        has_default = self._match("=")
+                        default_value = self._expression() if has_default else None
                         self._expect(")")
                     else:
                         param_name = self._expect_ident()
-                    parameters.append(ast.Parameter(param_name, type_name))
+                        has_default = self._match("=")
+                        default_value = self._expression() if has_default else None
+                    if saw_default and not has_default:
+                        raise ParserError("Required parameters cannot follow parameters with defaults", self.current, self.filename)
+                    saw_default = saw_default or has_default
+                    parameters.append(ast.Parameter(param_name, type_name, default_value, has_default))
                     if not self._match(","):
                         break
             self._expect(")")
@@ -124,13 +132,22 @@ class Parser:
 
         if word in ("PleaseLet", "PleaseSet"):
             self._advance()
+            if word == "PleaseSet":
+                target = self._expression()
+                self._expect("=")
+                value = self._expression()
+                if isinstance(target, ast.Name):
+                    return ast.SetVar(target.identifier, value)
+                if isinstance(target, ast.Index):
+                    return ast.SetIndex(target.collection, target.key, value)
+                raise ParserError("PleaseSet target must be a variable or indexed collection item", self.current, self.filename)
             name = self._expect_ident()
             self._expect("=")
             value = self._expression()
             bound = self._bound_clause()
-            if is_private and word != "PleaseLet":
+            if is_private:
                 raise ParserError("PleasePrivate can only prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
-            return ast.Let(name, value, is_private, bound) if word == "PleaseLet" else ast.SetVar(name, value, bound)
+            return ast.Let(name, value, is_private, bound)
         if is_private:
             raise ParserError("PleasePrivate must prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
         if word == "PleaseGetModule":
@@ -288,6 +305,33 @@ class Parser:
             left = ast.Literal(token.value)
         elif token.kind == "IDENT" and token.value in ("Yes", "No"):
             left = ast.Literal(token.value == "Yes")
+        elif token.kind == "IDENT" and token.value == "None":
+            left = ast.Literal(None)
+        elif token.value == "[":
+            elements = []
+            if not self._check("]"):
+                while True:
+                    elements.append(self._expression())
+                    if not self._match(","):
+                        break
+            self._expect("]")
+            left = ast.ListLiteral(tuple(elements))
+        elif token.value == "{":
+            entries = []
+            if not self._check("}"):
+                while True:
+                    if self.current.kind == "STRING":
+                        key = self._advance().value
+                    elif self.current.kind == "IDENT":
+                        key = self._advance().value
+                    else:
+                        raise ParserError("Object keys must be strings or identifiers", self.current, self.filename)
+                    self._expect(":")
+                    entries.append((key, self._expression()))
+                    if not self._match(","):
+                        break
+            self._expect("}")
+            left = ast.ObjectLiteral(tuple(entries))
         elif token.value == "Not":
             # Not binds below comparisons but above And/Or.
             left = ast.Unary(token.value, self._expression(8))
@@ -312,6 +356,11 @@ class Parser:
                             break
                 self._expect(")")
                 left = ast.Call(left, tuple(args))
+                continue
+            if self._match("["):
+                key = self._expression()
+                self._expect("]")
+                left = ast.Index(left, key)
                 continue
             op = self.current.value
             precedence = self._PRECEDENCE.get(op, -1)
