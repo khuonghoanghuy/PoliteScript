@@ -25,17 +25,18 @@
       <a class="side-link active" href="#home">Overview</a>
       <a class="side-link" href="#guide">Language guide</a>
       <a class="side-link" href="#runtime">Runtime status</a>
+      <a class="side-link" href="#addons">Addons</a>
       <a class="side-link" href="#examples">Examples</a>
       <div class="side-label">REFERENCE</div>
       <a class="side-page-link" href="getting-started.html">Getting started ↗</a>
       <a class="side-page-link" href="api.html">API reference ↗</a>
       <a class="side-page-link" href="changelog.html">Changelog ↗</a>
-      <div class="sidebar-version"><span class="status-dot"></span> v0.0.9-dev</div>
+      <div class="sidebar-version"><span class="status-dot"></span> v0.1.0-dev</div>
     </aside>
 
     <main>
       <section class="hero">
-        <div class="eyebrow"><span class="status-dot"></span> CURRENT DEVELOPMENT VERSION · 0.0.9-DEV</div>
+        <div class="eyebrow"><span class="status-dot"></span> CURRENT DEVELOPMENT VERSION · 0.1.0-DEV</div>
         <h1>PoliteScript</h1>
         <p class="hero-copy">A general-purpose scripting language with its own syntax and semantics, implemented in Python.</p>
         <div class="hero-actions">
@@ -55,7 +56,7 @@
         <div class="project-summary">
           <p>PoliteScript is an experimental, general-purpose language. Its syntax and semantics are independently designed; Python powers the implementation, not the language design. The project is evolving, so development notes and compatibility status are documented alongside the current features.</p>
           <div class="project-facts">
-            <div><span class="project-label">VERSION</span><strong>0.0.9-dev</strong></div>
+            <div><span class="project-label">VERSION</span><strong>0.1.0-dev</strong></div>
             <div><span class="project-label">PYTHON</span><strong>3.10+</strong></div>
             <div><span class="project-label">LICENSE</span><strong>MIT</strong></div>
             <div><span class="project-label">SOURCE</span><strong>.polite</strong></div>
@@ -106,6 +107,27 @@
         <div class="note"><strong>Recommended:</strong> use <code>python -m polite your_script.polite</code> or <code>python polite_runner.py your_script.polite</code>. The AST interpreter is selected by default. The Legacy runtime is deprecated and may be removed in a future release.</div>
       </section>
 
+      <section class="section" id="addons">
+        <div class="section-heading"><div><div class="eyebrow">EXTEND THE LANGUAGE</div><h2>One loader, two addon formats</h2></div><span class="section-index">04</span></div>
+        <p class="muted">Add functionality before your main script starts. Choose native PoliteScript for language-level extensions, or Python when you need a trusted host-side integration.</p>
+        <div class="two-column">
+          <article class="panel">
+            <div class="api-group-title"><span class="api-symbol purple">P</span><div><h3>Native .polite addon</h3><p class="muted small">Runs inside the PoliteScript runtime</p></div></div>
+            <pre><code><span class="keyword">PleaseCreateFunction</span> AddonGreet(ShouldString(name)):
+    <span class="keyword">PleaseReturn</span> <span class="string">"Hello, "</span> + name
+<span class="keyword">PleaseEnd</span></code></pre>
+            <p class="muted small">Public functions and top-level values are available to the main program.</p>
+          </article>
+          <article class="panel">
+            <div class="api-group-title"><span class="api-symbol blue">Py</span><div><h3>Python .py addon</h3><p class="muted small">Registers callable built-ins</p></div></div>
+            <pre><code><span class="keyword">def</span> register(api):
+    api.builtins[<span class="string">"AddonGreet"</span>] = greet</code></pre>
+            <p class="muted small">Python addons run in the host process and are not sandboxed.</p>
+          </article>
+        </div>
+        <div class="note"><strong>Load both:</strong> <code>python -m polite main.polite --addon native.polite --addon tools.py</code>. See the <a href="addons.html">complete addon guide</a> for contracts and security boundaries.</div>
+      </section>
+
       <section class="section" id="examples">
         <div class="section-heading"><div><div class="eyebrow">FROM THE REPOSITORY</div><h2>Examples</h2></div><span class="section-index">04</span></div>
         <p class="muted">Choose a program to inspect its source. The viewer supports syntax colors and one-tap copy on desktop and mobile.</p>
@@ -115,11 +137,11 @@
           <button class="example-card example-pick" type="button" data-example="control_flow"><span class="example-icon">03</span><div><h3>Control flow</h3><p>Conditions, loops, switch and cases.</p><small>Control flow · AST</small></div></button>
           <button class="example-card example-pick" type="button" data-example="greetings"><span class="example-icon">04</span><div><h3>Greetings</h3><p>Typed parameters and return values.</p><small>Functions · AST</small></div></button>
           <button class="example-card example-pick" type="button" data-example="text_tools"><span class="example-icon">05</span><div><h3>Text tools</h3><p>String helpers and nested calls.</p><small>Built-ins · AST</small></div></button>
-          <button class="example-card example-pick" type="button" data-example="read_note"><span class="example-icon">06</span><div><h3>Read a note</h3><p>Sandboxed file access.</p><small>Filesystem · AST</small></div></button>
+          <button class="example-card example-pick" type="button" data-example="read_note"><span class="example-icon">06</span><div><h3>Read a note</h3><p>Sandboxed file access.</p><small>Filesystem · AST</small></div></button>\n          <button class="example-card example-pick" type="button" data-example="native_addon"><span class="example-icon">07</span><div><h3>Native addon</h3><p>Extend the runtime in PoliteScript.</p><small>Addons · Native</small></div></button>
         </div>
         <div class="code-viewer">
           <div class="viewer-toolbar"><label for="example-select">Currently viewing</label><select id="example-select">
-            <option value="hello_world">hello_world.polite</option><option value="math_tools">math_tools.polite</option><option value="control_flow">control_flow.polite</option><option value="greetings">greetings.polite</option><option value="text_tools">text_tools.polite</option><option value="read_note">read_note.polite</option>
+            <option value="hello_world">hello_world.polite</option><option value="math_tools">math_tools.polite</option><option value="control_flow">control_flow.polite</option><option value="greetings">greetings.polite</option><option value="text_tools">text_tools.polite</option><option value="read_note">read_note.polite</option><option value="native_addon">native_addon.polite</option>
           </select><button class="copy-button" id="example-copy" type="button">Copy code</button></div>
           <pre class="source-code"><code id="example-code" aria-live="polite">Loading example…</code></pre>
           <div class="viewer-foot"><span id="example-meta">.polite source</span><span>Read-only preview</span></div>
@@ -127,7 +149,7 @@
         <div class="note">Previews are stored in <code>docs/examples/</code> and load locally from the website. Keep them synchronized with the corresponding repository examples when those files change.</div>
       </section>
 
-      <footer><span>PoliteScript · v0.0.9-dev</span><a href="#home">Back to top ↑</a></footer>
+      <footer><span>PoliteScript · v0.1.0-dev</span><a href="#home">Back to top ↑</a></footer>
     </main>
   </div>
 </body>
