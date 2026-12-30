@@ -7,7 +7,7 @@ class JSONCollectionInteropTests(unittest.TestCase):
     def test_json_values_can_be_indexed_mutated_and_serialized(self):
         source = (
             'PleaseLet data = PleaseJSONParse("{\\"items\\":[1,2]}")\n'
-            'PleaseAppend(data["items"], 3)\n'
+            'PleaseLet appended = PleaseAppend(data["items"], 3)\n'
             'PleaseSet data["items"][0] = 9\n'
             'PleasePrint PleaseJSONStringify(data)'
         )
