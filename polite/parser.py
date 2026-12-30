@@ -136,9 +136,12 @@ class Parser:
                 target = self._expression()
                 self._expect("=")
                 value = self._expression()
+                bound = self._bound_clause()
                 if isinstance(target, ast.Name):
-                    return ast.SetVar(target.identifier, value)
+                    return ast.SetVar(target.identifier, value, bound)
                 if isinstance(target, ast.Index):
+                    if bound is not None:
+                        raise ParserError("boundTo can only be used with variable assignments", self.current, self.filename)
                     return ast.SetIndex(target.collection, target.key, value)
                 raise ParserError("PleaseSet target must be a variable or indexed collection item", self.current, self.filename)
             name = self._expect_ident()
