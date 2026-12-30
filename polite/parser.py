@@ -150,7 +150,7 @@ class Parser:
             self._expect("=")
             value = self._expression()
             bound = self._bound_clause()
-            if is_private:
+            if is_private and word != "PleaseLet":
                 raise ParserError("PleasePrivate can only prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
             return ast.Let(name, value, is_private, bound)
         if is_private:
