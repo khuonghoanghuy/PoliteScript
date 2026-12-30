@@ -15,7 +15,7 @@ class BuiltinAPIDocumentationTests(unittest.TestCase):
         )
         registered_names = set(RuntimeContext().builtins)
 
-        self.assertEqual(len(registered_names), 35)
+        self.assertEqual(len(registered_names), 46)
         self.assertFalse(
             registered_names - documented_names,
             "Undocumented API built-ins: "
