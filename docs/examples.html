@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131a">
+  <meta name="description" content="Browse PoliteScript source examples, from first steps to native addons.">
+  <title>Examples · PoliteScript</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">P</span><span>PoliteScript</span></a>
+  <nav class="topnav" aria-label="Main navigation">
+    <a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="api.html">API reference</a><a href="addons.html">Addons</a><a href="examples.html" aria-current="page">Examples</a><a href="changelog.html">Changelog</a>
+    <a class="github-link" href="https://github.com/khuonghoanghuy/PoliteScript" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </nav>
+  <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
+</header>
+<div class="layout page-layout"><main>
+  <section class="hero page-hero">
+    <div class="eyebrow">SOURCE LIBRARY · v0.1.0-DEV</div>
+    <h1>Examples</h1>
+    <p class="hero-copy">Browse small PoliteScript programs and inspect their source. Select an example to load it in the viewer.</p>
+    <div class="hero-actions"><a class="button primary" href="#library">Browse examples ↓</a><a class="button secondary" href="index.html">← Overview</a></div>
+  </section>
+  <section class="section" id="library">
+    <div class="section-heading"><div><div class="eyebrow">SOURCE LIBRARY</div><h2>Choose an example</h2></div><span class="section-index">07 PROGRAMS</span></div>
+    <div class="examples-grid">
+      <button class="example-card example-pick active" type="button" data-example="hello_world" aria-pressed="true"><span class="example-icon">01</span><div><h3>Hello World</h3><p>First output statements.</p><small>Getting started · AST</small></div></button>
+      <button class="example-card example-pick" type="button" data-example="math_tools" aria-pressed="false"><span class="example-icon">02</span><div><h3>Math tools</h3><p>Built-in math helpers and constants.</p><small>Math · AST</small></div></button>
+      <button class="example-card example-pick" type="button" data-example="control_flow" aria-pressed="false"><span class="example-icon">03</span><div><h3>Control flow</h3><p>Conditions, loops, switch and cases.</p><small>Control flow · AST</small></div></button>
+      <button class="example-card example-pick" type="button" data-example="greetings" aria-pressed="false"><span class="example-icon">04</span><div><h3>Greetings</h3><p>Typed parameters and return values.</p><small>Functions · AST</small></div></button>
+      <button class="example-card example-pick" type="button" data-example="text_tools" aria-pressed="false"><span class="example-icon">05</span><div><h3>Text tools</h3><p>String helpers and nested calls.</p><small>Built-ins · AST</small></div></button>
+      <button class="example-card example-pick" type="button" data-example="read_note" aria-pressed="false"><span class="example-icon">06</span><div><h3>Read a note</h3><p>Sandboxed file access.</p><small>Filesystem · AST</small></div></button>
+      <button class="example-card example-pick" type="button" data-example="native_addon" aria-pressed="false"><span class="example-icon">07</span><div><h3>Native addon</h3><p>Extend the runtime in PoliteScript.</p><small>Addons · Native</small></div></button>
+    </div>
+    <div class="code-viewer">
+      <div class="viewer-toolbar"><span>Currently viewing</span><strong id="example-meta">hello_world.polite</strong><button class="copy-button" id="example-copy" type="button">Copy code</button></div>
+      <pre class="source-code"><code id="example-code" aria-live="polite">Loading example…</code></pre>
+      <div class="viewer-foot"><span>.polite source</span><span>Read-only preview</span></div>
+    </div>
+    <div class="note">Examples are loaded from <code>docs/examples/</code>. The viewer highlights PoliteScript syntax and copies the original source without formatting changes.</div>
+  </section>
+  <footer><span>PoliteScript · Examples · v0.1.0-dev</span><a href="index.html">Back to overview ↑</a></footer>
+</main></div>
+</body>
+</html>
