@@ -28,6 +28,7 @@ Example: `addons/text_tools.polite`
 ```text
 PleaseCreateFunction AddonGreet(ShouldString(name)):
     PleaseReturn "Hello, " + name + "!"
+PleaseEnd
 ```
 
 Main program:
