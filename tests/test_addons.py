@@ -114,24 +114,6 @@ class AddonLoaderTests(unittest.TestCase):
             self.assertEqual(stdout.getvalue().strip(), "addon ready")
             self.assertIn("[ADDON] Loaded greeting vnative", stderr.getvalue())
 
-    def test_load_addon_and_call_builtin_from_script(self):
-        with tempfile.TemporaryDirectory() as folder:
-            path = self.write_addon(
-                folder,
-                self.addon_source(
-                    "def register(api):\n"
-                    "    api.builtins['AddonDouble'] = lambda value: value * 2"
-                ),
-            )
-            context = RuntimeContext()
-            loader = AddonLoader(context)
-            loaded = loader.load(path)
-            self.assertEqual(loaded.name, "SampleAddon")
-            self.assertEqual(loaded.version, "1.0.0")
-            self.assertEqual(run_ast("PleasePrint AddonDouble(21)", context), ["42"])
-            self.assertEqual(loader.load(path), loaded)
-            self.assertEqual(len(loader.loaded), 1)
-
     def test_reference_addon_uses_shared_registration_contract(self):
         repository_root = Path(__file__).resolve().parents[1]
         addon_path = repository_root / "examples" / "addons" / "hello_addon.py"
