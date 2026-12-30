@@ -48,7 +48,8 @@ class AddonLoaderTests(unittest.TestCase):
             path = self.write_addon(
                 folder,
                 'PleaseCreateFunction AddonGreet(ShouldString(name)):\n'
-                '    PleaseReturn "Hello, " + name + "!"\n',
+                '    PleaseReturn "Hello, " + name + "!"\n'
+                'PleaseEnd\n',
                 name="greetings.polite",
             )
             context = RuntimeContext()
@@ -69,6 +70,7 @@ class AddonLoaderTests(unittest.TestCase):
                 folder,
                 'PleaseCreateFunction TemporaryAddonFunction():\n'
                 '    PleaseReturn 1\n'
+                'PleaseEnd\n'
                 'PleaseThrow "addon failed"\n',
                 name="broken.polite",
             )
@@ -84,7 +86,7 @@ class AddonLoaderTests(unittest.TestCase):
             loader = AddonLoader(RuntimeContext())
             native = self.write_addon(
                 folder,
-                'PleaseCreateFunction NativeOnly():\n    PleaseReturn 1\n',
+                'PleaseCreateFunction NativeOnly():\n    PleaseReturn 1\nPleaseEnd\n',
                 name="shared.polite",
             )
             python = self.write_addon(
@@ -101,7 +103,8 @@ class AddonLoaderTests(unittest.TestCase):
             addon = self.write_addon(
                 folder,
                 'PleaseCreateFunction AddonGreeting():\n'
-                '    PleaseReturn "addon ready"\n',
+                '    PleaseReturn "addon ready"\n'
+                'PleaseEnd\n',
                 name="greeting.polite",
             )
             script = Path(folder) / "main.polite"
