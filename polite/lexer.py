@@ -28,7 +28,7 @@ class LexerError(SyntaxError):
 
 class Lexer:
     _TWO_CHAR = {"==", "!=", ">=", "<="}
-    _SINGLE = set("+-*/%()=,:<>[]")
+    _SINGLE = set("+-*/%()=,:<>[]{}")
 
     def __init__(self, source: str, filename: str = None):
         self.source = source
@@ -83,7 +83,7 @@ class Lexer:
                 self._emit("OP", op, line, col)
             elif ch in self._SINGLE:
                 self._advance()
-                kind = "PUNCT" if ch in "(),:[]" else "OP"
+                kind = "PUNCT" if ch in "(),:[]{}" else "OP"
                 self._emit(kind, ch, line, col)
             else:
                 raise LexerError(f"Unexpected character {ch!r}", line, col, self.filename)
