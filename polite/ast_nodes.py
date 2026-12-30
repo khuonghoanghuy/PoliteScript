@@ -55,6 +55,8 @@ class Call(Node):
 class Parameter(Node):
     name: str
     type_name: str = "Dynamic"
+    default_value: Any = None
+    has_default: bool = False
 
 
 @dataclass
@@ -63,6 +65,29 @@ class FunctionDef(Node):
     parameters: Tuple[Parameter, ...]
     body: Tuple[Any, ...]
     is_private: bool = False
+
+
+@dataclass
+class ListLiteral(Node):
+    elements: Tuple[Any, ...]
+
+
+@dataclass
+class ObjectLiteral(Node):
+    entries: Tuple[Tuple[str, Any], ...]
+
+
+@dataclass
+class Index(Node):
+    collection: Any
+    key: Any
+
+
+@dataclass
+class SetIndex(Node):
+    collection: Any
+    key: Any
+    value: Any
 
 
 @dataclass
