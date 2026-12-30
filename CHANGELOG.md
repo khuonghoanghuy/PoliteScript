@@ -15,18 +15,17 @@
 ### Notes
 - Python addons execute in the host process and are not sandboxed. Native addons use PoliteScript runtime permissions and execution limits.
 
-
 ## v0.0.9-dev
 
 ### Added
-- Added native PoliteScript `.polite` addons alongside Python `.py` addons.
-- Native addons execute in the same runtime context before the main program, exposing their public functions and top-level values.
-- Added rollback of runtime-context changes when a native addon fails to load.
-- Added mixed-format addon loading and regression tests.
+- Added list literals (`[value, ...]`) and object literals (`{"key": value}`), including nested collections.
+- Added zero-based list/string indexing, object key lookup, and indexed list/object assignment with `PleaseSet`.
+- Added 11 collection built-ins for length, mutation, membership, and object inspection.
+- Added optional function parameters with default values for typed and dynamic parameters. Defaults are evaluated when the function is defined, and required parameters must precede optional ones.
+- Added collection and optional-argument examples and regression tests.
 
 ### Notes
-- Python addons execute in the host process and are not sandboxed. Addons must explicitly declare the supported addon API version.
-- Native PoliteScript addons use the interpreter's runtime permissions and execution limits.
+- Collection literals and indexing are implemented in the AST runtime. JSON parse results now support direct indexing and mutation before serialization.
 
 ## v0.0.8-dev
 
