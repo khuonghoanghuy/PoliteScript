@@ -51,7 +51,7 @@
     control_flow: "control_flow.polite",
     greetings: "greetings.polite",
     text_tools: "text_tools.polite",
-    read_note: "read_note.polite"
+    read_note: "read_note.polite",\n    native_addon: "native_addon.polite"
   };
   let currentExampleSource = "";
 
