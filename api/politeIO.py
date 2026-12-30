@@ -46,7 +46,7 @@ def _hello_world(api, mode="print") -> bool:
 
 
 def register(api) -> None:
-    api.builtins.update({
+    register_builtins(api, {
         "HelloWorld": lambda mode="print": _hello_world(api, mode),
         "Len": len,
         "Upper": lambda value: str(value).upper(),
@@ -55,4 +55,7 @@ def register(api) -> None:
         "FileExists": lambda relative_path: _file_exists(api, relative_path),
         "ReadFile": lambda relative_path: _read_file(api, relative_path),
         "WriteFile": lambda relative_path, content: _write_file(api, relative_path, content),
-    })
+    }, __name__)
+
+
+from .registration import register_builtins
