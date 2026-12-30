@@ -133,6 +133,8 @@ class Parser:
         if word in ("PleaseLet", "PleaseSet"):
             self._advance()
             if word == "PleaseSet":
+                if is_private:
+                    raise ParserError("PleasePrivate can only prefix PleaseLet or PleaseCreateFunction", self.current, self.filename)
                 target = self._expression()
                 self._expect("=")
                 value = self._expression()
