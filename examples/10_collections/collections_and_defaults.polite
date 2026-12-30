@@ -1,7 +1,7 @@
 # Lists, objects, indexing, and optional function arguments
 
 PleaseLet scores = [10, 20, 30]
-PleaseAppend(scores, 40)
+PleaseLet appended = PleaseAppend(scores, 40)
 PleaseSet scores[1] = 25
 
 PleaseLet player = {
