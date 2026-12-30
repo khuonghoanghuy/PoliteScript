@@ -15,6 +15,26 @@ class LexerTests(unittest.TestCase):
         tokens = tokenize('PleasePrint "line\\nnext" # ignored')
         self.assertEqual(tokens[1].value, "line\nnext")
 
+    def test_string_escape_compatibility(self):
+        source = r'''PleasePrint "slash: \\ quote: \" hex: \x41 unicode: \u03A9 unknown: \q"'''
+        value = tokenize(source)[1].value
+        self.assertEqual(value, 'slash: \\ quote: " hex: A unicode: Ω unknown: \\q')
+
+    def test_triple_quoted_multiline_strings(self):
+        source = "PleasePrint '''first\nsecond'''\n" + 'PleasePrint """third\nfourth"""'
+        tokens = tokenize(source)
+        self.assertEqual(tokens[1].value, "first\nsecond")
+        self.assertEqual(tokens[4].value, "third\nfourth")
+
+    def test_single_quoted_strings_reject_raw_newlines(self):
+        with self.assertRaisesRegex(LexerError, "Unterminated string literal"):
+            tokenize('"first\nsecond"')
+
+    def test_unterminated_triple_string_includes_filename(self):
+        with self.assertRaises(LexerError) as caught:
+            tokenize('"""unfinished', filename="strings.polite")
+        self.assertIn("strings.polite:1:1", str(caught.exception))
+
     def test_tracks_line_and_column(self):
         token = tokenize("PleasePrint 1")[0]
         self.assertEqual((token.line, token.column), (1, 1))
