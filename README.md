@@ -81,4 +81,4 @@ GitHub Actions runs syntax checks and the unit test suite on Python 3.10, 3.11, 
 
 The AST interpreter is the target runtime. The legacy runner remains temporarily available as an explicit compatibility fallback. See [TODO.md](TODO.md) for the migration checklist.
 
-**Current version:** `0.0.8-dev` · **License:** MIT
+**Current version:** `0.0.9-dev` · **License:** MIT
