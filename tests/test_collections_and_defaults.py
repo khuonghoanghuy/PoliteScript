@@ -68,11 +68,11 @@ class OptionalFunctionArgumentTests(unittest.TestCase):
 
     def test_typed_default_argument(self):
         source = (
-            'PleaseCreateFunction Add(ShouldInt(a), ShouldInt(b = 10)):\n'
+            'PleaseCreateFunction SumPair(ShouldInt(a), ShouldInt(b = 10)):\n'
             'PleaseReturn a + b\n'
             'PleaseEnd\n'
-            'PleasePrint Add(5)\n'
-            'PleasePrint Add(5, 7)'
+            'PleasePrint SumPair(5)\n'
+            'PleasePrint SumPair(5, 7)'
         )
         self.assertEqual(run_ast(source), ["15", "12"])
 
@@ -82,10 +82,10 @@ class OptionalFunctionArgumentTests(unittest.TestCase):
 
     def test_missing_required_and_extra_arguments_report_arity(self):
         source = (
-            'PleaseCreateFunction Add(a, b = 2):\n'
+            'PleaseCreateFunction SumPair(a, b = 2):\n'
             'PleaseReturn a + b\n'
             'PleaseEnd\n'
-            'PleasePrint Add()'
+            'PleasePrint SumPair()'
         )
         with self.assertRaisesRegex(TypeError, "expects 1 to 2 args"):
             run_ast(source)
