@@ -1,0 +1,4 @@
+# Native PoliteScript addon example
+PleaseCreateFunction AddonGreet(ShouldString(name)):
+    PleaseReturn "Hello, " + name + "! This greeting came from a native PoliteScript addon."
+PleaseEnd
