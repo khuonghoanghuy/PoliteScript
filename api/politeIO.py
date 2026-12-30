@@ -1,4 +1,5 @@
 """File and environment helpers exposed by the runtime."""
+from .registration import register_builtins
 import os
 from pathlib import Path
 
@@ -57,5 +58,3 @@ def register(api) -> None:
         "WriteFile": lambda relative_path, content: _write_file(api, relative_path, content),
     }, __name__)
 
-
-from .registration import register_builtins
