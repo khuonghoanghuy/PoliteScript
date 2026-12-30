@@ -19,10 +19,10 @@ class AddonLoaderTests(unittest.TestCase):
         if api_version is None:
             api_version = ADDON_API_VERSION
         return (
-            f'ADDON_NAME = "{name}"\\n'
-            f'ADDON_VERSION = "{version}"\\n'
-            f'POLITESCRIPT_ADDON_API_VERSION = {api_version}\\n'
-            f'{register_body}\\n'
+            f'ADDON_NAME = "{name}"\n'
+            f'ADDON_VERSION = "{version}"\n'
+            f'POLITESCRIPT_ADDON_API_VERSION = {api_version}\n'
+            f'{register_body}\n'
         )
 
     def test_load_addon_and_call_builtin_from_script(self):
@@ -30,7 +30,7 @@ class AddonLoaderTests(unittest.TestCase):
             path = self.write_addon(
                 folder,
                 self.addon_source(
-                    "def register(api):\\n"
+                    "def register(api):\n"
                     "    api.builtins['AddonDouble'] = lambda value: value * 2"
                 ),
             )
@@ -59,7 +59,7 @@ class AddonLoaderTests(unittest.TestCase):
             addon = self.write_addon(
                 folder,
                 self.addon_source(
-                    "def register(api):\\n"
+                    "def register(api):\n"
                     "    api.builtins['AddonGreeting'] = lambda: 'addon ready'"
                 ),
             )
@@ -78,8 +78,8 @@ class AddonLoaderTests(unittest.TestCase):
             path = self.write_addon(
                 folder,
                 self.addon_source(
-                    "def register(api):\\n"
-                    "    api.builtins['TemporaryAddonValue'] = lambda: 1\\n"
+                    "def register(api):\n"
+                    "    api.builtins['TemporaryAddonValue'] = lambda: 1\n"
                     "    raise RuntimeError('registration exploded')"
                 ),
             )
@@ -102,14 +102,14 @@ class AddonLoaderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = self.write_addon(
                 folder,
-                self.addon_source("def register(api):\\n    pass", api_version=999),
+                self.addon_source("def register(api):\n    pass", api_version=999),
             )
             with self.assertRaisesRegex(AddonLoadError, "supports 1"):
                 AddonLoader(RuntimeContext()).load(path)
 
     def test_duplicate_addon_name_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
-            source = self.addon_source("def register(api):\\n    pass")
+            source = self.addon_source("def register(api):\n    pass")
             first = self.write_addon(folder, source, "first.py")
             second = self.write_addon(folder, source, "second.py")
             loader = AddonLoader(RuntimeContext())
