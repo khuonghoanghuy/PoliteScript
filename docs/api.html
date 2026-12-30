@@ -77,6 +77,8 @@
         <div class="note"><strong>Filesystem safety:</strong> <code>ReadFile</code> and <code>WriteFile</code> require <code>--allow-fs</code> in the CLI. Resolved paths are confined to the script sandbox. The AST acceptance suite exercises these APIs across all checked-in examples.</div>
       </section>
 
+        <div class="note"><strong>String literals:</strong> single- and double-quoted strings cannot contain raw newlines. Triple single or double quotes (<code>'''...'''</code> or <code>"""..."""</code>) allow multiline content. Supported escapes are <code>\n</code>, <code>\r</code>, <code>\t</code>, <code>\0</code>, escaped quotes, <code>\\</code>, <code>\xNN</code>, <code>\uNNNN</code>, and <code>\UNNNNNNNN</code>. Unknown escapes are preserved with their backslash.</div>
+        <div class="note"><strong>Built-in registration contract:</strong> API modules register callable values under identifier-like names through a shared helper. Duplicate names are rejected, and invalid registrations leave the runtime registry unchanged.</div>
       <section class="section" id="types">
         <div class="section-heading"><div><div class="eyebrow">FUNCTION PARAMETERS</div><h2>Type guards</h2></div><span class="section-index">05</span></div>
         <p class="muted">Typed function parameters can validate values when a user-defined function is called.</p>
