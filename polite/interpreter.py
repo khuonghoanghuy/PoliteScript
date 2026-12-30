@@ -1,5 +1,5 @@
 """Tree-walking interpreter for the PoliteLang AST."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 import time
 from typing import Any, Callable, Dict, List, Optional
@@ -145,11 +145,23 @@ class Interpreter:
         if isinstance(node, ast.ModuleImport):
             self._load_module(node)
         elif isinstance(node, ast.FunctionDef):
-            ctx.functions[node.name] = node
+            parameters = tuple(
+                replace(parameter, default_value=self._evaluate(parameter.default_value))
+                if parameter.has_default else parameter
+                for parameter in node.parameters
+            )
+            ctx.functions[node.name] = replace(node, parameters=parameters)
         elif isinstance(node, ast.Let):
             ctx.define(node.name, self._evaluate(node.value), node.is_private, node.bound)
         elif isinstance(node, ast.SetVar):
             ctx.assign(node.name, self._evaluate(node.value), node.bound)
+        elif isinstance(node, ast.SetIndex):
+            collection = self._evaluate(node.collection)
+            key = self._evaluate(node.key)
+            value = self._evaluate(node.value)
+            if not isinstance(collection, (list, dict)):
+                raise TypeError("Indexed assignment requires a list or object")
+            collection[key] = value
         elif isinstance(node, ast.Print):
             ctx.out.append(str(self._evaluate(node.value)))
         elif isinstance(node, ast.TypedExecute):
@@ -264,15 +276,17 @@ class Interpreter:
         ctx.modules[node.alias] = module
 
     def _call_user_function(self, function: ast.FunctionDef, args: List[Any]) -> Any:
-        if len(args) != len(function.parameters):
+        required = sum(1 for parameter in function.parameters if not parameter.has_default)
+        if len(args) < required or len(args) > len(function.parameters):
             raise TypeError(
-                f"Function '{function.name}' expects {len(function.parameters)} args, got {len(args)}"
+                f"Function '{function.name}' expects {required} to {len(function.parameters)} args, got {len(args)}"
             )
         if self._call_depth >= self.max_call_depth:
             raise RuntimeError("PoliteLang maximum function call depth exceeded")
 
         local_scope: Dict[str, Any] = {}
-        for parameter, value in zip(function.parameters, args):
+        for index, parameter in enumerate(function.parameters):
+            value = args[index] if index < len(args) else parameter.default_value
             local_scope[parameter.name] = TypeSpec(parameter.type_name).check(value, parameter.name)
 
         self._call_depth += 1
@@ -296,6 +310,16 @@ class Interpreter:
     def _evaluate(self, node) -> Any:
         if isinstance(node, ast.Literal):
             return node.value
+        if isinstance(node, ast.ListLiteral):
+            return [self._evaluate(item) for item in node.elements]
+        if isinstance(node, ast.ObjectLiteral):
+            return {key: self._evaluate(value) for key, value in node.entries}
+        if isinstance(node, ast.Index):
+            collection = self._evaluate(node.collection)
+            key = self._evaluate(node.key)
+            if not isinstance(collection, (list, dict, str)):
+                raise TypeError("Indexing requires a list, object, or string")
+            return collection[key]
         if isinstance(node, ast.Name):
             return self.context.get(node.identifier)
         if isinstance(node, ast.Unary):

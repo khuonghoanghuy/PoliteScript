@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.0.9-dev
+
+### Added
+- Added list literals (`[value, ...]`) and object literals (`{"key": value}`), including nested collections.
+- Added zero-based list/string indexing, object key lookup, and indexed list/object assignment with `PleaseSet`.
+- Added 11 collection built-ins for length, mutation, membership, and object inspection.
+- Added optional function parameters with default values for typed and dynamic parameters. Defaults are evaluated when the function is defined, and required parameters must precede optional ones.
+- Added collection and optional-argument examples and regression tests.
+
+### Notes
+- Collection literals and indexing are implemented in the AST runtime. JSON parse results now support direct indexing and mutation before serialization.
+
 ## v0.0.8-dev
 
 ### Added

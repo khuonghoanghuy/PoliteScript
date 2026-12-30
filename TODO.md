@@ -40,8 +40,8 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [ ] Remove `polite_runner.py` and the legacy execution engine only after feature parity, compatibility acceptance, CLI migration, and migration tests pass.
 
 ## Language features
-- [ ] Define collection/list syntax and operations.
-- [ ] Define function defaults and optional arguments.
+- [x] Define collection/list syntax and operations: list/object literals, indexing, indexed assignment, and collection built-ins.
+- [x] Define function defaults and optional arguments for typed and dynamic parameters, with trailing optional parameters only.
 - [ ] Review string escaping and multiline strings for compatibility.
 - [ ] Define and test a stable API registration contract.
 

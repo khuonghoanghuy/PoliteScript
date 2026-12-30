@@ -27,5 +27,6 @@ Examples that use filesystem access require the explicit `--allow-fs` flag. File
 | `07_strings_and_builtins/` | String helpers and nested calls |
 | `08_file_io/` | Sandboxed file operations |
 | `09_json/` | JSON parsing and serialization |
+| `10_collections/` | List/object literals, indexing, mutation, and optional function arguments |
 
 The `control_flow.polite` example demonstrates the complete current control-flow grammar. Every example in this folder is exercised by the AST acceptance suite.

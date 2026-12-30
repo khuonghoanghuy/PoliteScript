@@ -9,10 +9,10 @@
   <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
 </header>
 <div class="layout page-layout"><main>
-<section class="hero page-hero"><div class="eyebrow">REFERENCE · v0.0.8-dev</div><h1>Built-in API</h1><p class="hero-copy">Complete reference for all 35 built-ins registered by the four API modules. Each entry documents its signature and runtime behavior.</p><div class="hero-actions"><a class="button secondary" href="index.html">← Overview</a></div></section>
+<section class="hero page-hero"><div class="eyebrow">REFERENCE · v0.0.9-dev</div><h1>Built-in API</h1><p class="hero-copy">Complete reference for all 46 built-ins registered by the five API modules. Each entry documents its signature and runtime behavior.</p><div class="hero-actions"><a class="button secondary" href="index.html">← Overview</a></div></section>
 <section class="section" id="api-reference">
         <div class="section-heading"><div><div class="eyebrow">REFERENCE</div><h2>Built-in API</h2></div><span class="section-index">04</span></div>
-        <p class="muted">This page documents every built-in currently registered by <code>politeTypes</code>, <code>politeMath</code>, <code>politeIO</code>, and <code>politeJSON</code>. The registry coverage test checks that each registered name appears here.</p>
+        <p class="muted">This page documents every built-in currently registered by <code>politeTypes</code>, <code>politeMath</code>, <code>politeIO</code>, <code>politeJSON</code>, and <code>politeCollections</code>. The registry coverage test checks that each registered name appears here.</p>
         <label class="search-box"><span>⌕</span><input id="api-search" type="search" placeholder="Search functions, e.g. Clamp, ReadFile..." autocomplete="off"></label>
         <div class="api-groups">
           <div class="api-group"><div class="api-group-title"><span class="api-symbol purple">ƒ</span><div><h3>Math</h3><p class="muted small">api/politeMath.py</p></div></div><div class="api-grid">
@@ -50,6 +50,19 @@
             <article class="api-card" data-search="json parse decode object array"><code>PleaseJSONParse(text)</code><p>Parse a string into JSON values (object, array, string, number, boolean, or null). Rejects <code>NaN</code> and infinities. Invalid syntax raises <code>PolitenessJSONError</code> with line and column; non-string input gets a type-specific message.</p></article>
             <article class="api-card" data-search="json stringify serialize encode"><code>PleaseJSONStringify(value)</code><p>Serialize a JSON-compatible value to compact text without ASCII-escaping Unicode. Rejects unsupported values, circular references, and non-finite numbers with <code>PolitenessJSONError</code>.</p></article>
           </div></div>
+          <div class="api-group"><div class="api-group-title"><span class="api-symbol green">[ ]</span><div><h3>Collections</h3><p class="muted small">api/politeCollections.py</p></div></div><div class="api-grid">
+            <article class="api-card" data-search="length collection list object string"><code>PleaseLength(value)</code><p>Return the number of items in a list or object, or the number of characters in a string. Other value types raise <code>TypeError</code>.</p></article>
+            <article class="api-card" data-search="append list add"><code>PleaseAppend(list, value)</code><p>Append <code>value</code> to the end of a list and return the same mutated list.</p></article>
+            <article class="api-card" data-search="insert list position"><code>PleaseInsert(list, index, value)</code><p>Insert <code>value</code> before <code>index</code> using zero-based list indexing; return the same mutated list.</p></article>
+            <article class="api-card" data-search="pop remove last list"><code>PleasePop(list, index=-1)</code><p>Remove and return the item at <code>index</code>. The default <code>-1</code> removes the final item.</p></article>
+            <article class="api-card" data-search="remove at index list"><code>PleaseRemoveAt(list, index)</code><p>Remove and return the list item at the zero-based <code>index</code>.</p></article>
+            <article class="api-card" data-search="contains membership list object string"><code>PleaseContains(collection, value)</code><p>Return whether <code>value</code> is present in a list, object keys, or string.</p></article>
+            <article class="api-card" data-search="index of find list"><code>PleaseIndexOf(list, value)</code><p>Return the first zero-based index of <code>value</code>, or <code>-1</code> when it is not present.</p></article>
+            <article class="api-card" data-search="has object key"><code>PleaseHas(object, key)</code><p>Return whether an object contains <code>key</code>.</p></article>
+            <article class="api-card" data-search="keys object"><code>PleaseKeys(object)</code><p>Return a new list containing the object's keys in insertion order.</p></article>
+            <article class="api-card" data-search="values object"><code>PleaseValues(object)</code><p>Return a new list containing the object's values in insertion order.</p></article>
+            <article class="api-card" data-search="entries object pairs"><code>PleaseEntries(object)</code><p>Return a list of two-item lists, each containing a key and its value in insertion order.</p></article>
+          </div></div>
           <div class="api-group"><div class="api-group-title"><span class="api-symbol green">✓</span><div><h3>Types and safe conversions</h3><p class="muted small">api/politeTypes.py</p></div></div><div class="api-grid">
             <article class="api-card" data-search="issafe safe value"><code>IsSafe(v)</code><p>Return <code>true</code> only when <code>v</code> is a successful internal safe-conversion result; otherwise return <code>false</code>.</p></article>
             <article class="api-card" data-search="unwrapsafe fallback"><code>UnwrapSafe(v, fb=None)</code><p>For a safe-conversion result, return its value when successful or <code>fb</code> (default <code>None</code>) when unsuccessful. Non-safe inputs pass through unchanged.</p></article>
@@ -60,7 +73,7 @@
           </div></div>
         </div>
         <p class="empty-state" id="api-empty" hidden>No matching functions found.</p>
-        <div class="note"><strong>Collection limitation:</strong> JSON objects and arrays can currently be parsed, stored, and serialized again. PoliteScript does not yet provide general collection literals or indexing syntax for deeply manipulating those values. This is tracked separately in <code>TODO.md</code>.</div>
+        <div class="note"><strong>Collection syntax:</strong> list literals use <code>[value, ...]</code>, object literals use <code>{"key": value}</code>, and zero-based/key-based indexing uses <code>items[0]</code> or <code>record["key"]</code>. <code>PleaseSet items[0] = value</code> updates an indexed list or object entry.</div>
         <div class="note"><strong>Filesystem safety:</strong> <code>ReadFile</code> and <code>WriteFile</code> require <code>--allow-fs</code> in the CLI. Resolved paths are confined to the script sandbox. The AST acceptance suite exercises these APIs across all checked-in examples.</div>
       </section>
 
@@ -78,6 +91,7 @@
         <span class="keyword">PleasePrint</span> text
     <span class="keyword">PleaseEnd</span>
 <span class="keyword">PleaseEnd</span></code></pre>
+        <div class="note"><strong>Optional arguments:</strong> add a default expression to a typed parameter inside its type guard, such as <code>ShouldInt(count = 1)</code>, or to a dynamic parameter such as <code>name = "World"</code>. Required parameters must come before optional parameters. Defaults are evaluated once when the function is defined.</div>
       </section>
 
       
