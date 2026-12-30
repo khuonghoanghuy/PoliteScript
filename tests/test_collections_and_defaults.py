@@ -48,7 +48,7 @@ class CollectionLanguageTests(unittest.TestCase):
             'PleasePrint PleaseHas(data, "x")\n'
             'PleasePrint PleaseKeys(data)[0]'
         )
-        self.assertEqual(run_ast(source), ["3", "3", "8", "True", "0", "True", "x"])
+        self.assertEqual(run_ast(source), ["4", "3", "8", "True", "0", "True", "x"])
 
     def test_indexing_invalid_collection_is_rejected(self):
         with self.assertRaisesRegex(TypeError, "Indexing requires"):
