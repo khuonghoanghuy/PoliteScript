@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="#home" aria-label="PoliteScript home"><span class="brand-mark">P</span><span>PoliteScript</span></a>
     <nav class="topnav" aria-label="Main navigation">
-      <a href="#home">Overview</a><a href="getting-started.html">Getting started</a><a href="api.html">API reference</a><a href="addons.html">Addons</a><a href="#examples">Examples</a><a href="changelog.html">Changelog</a>
+      <a href="#home">Overview</a><a href="getting-started.html">Getting started</a><a href="api.html">API reference</a><a href="addons.html">Addons</a><a href="examples.html">Examples</a><a href="changelog.html">Changelog</a>
       <a class="github-link" href="https://github.com/khuonghoanghuy/PoliteScript" target="_blank" rel="noreferrer">GitHub ↗</a>
     </nav>
     <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
@@ -26,7 +26,7 @@
       <a class="side-link" href="#guide">Language guide</a>
       <a class="side-link" href="#runtime">Runtime status</a>
       <a class="side-link" href="#addons">Addons</a>
-      <a class="side-link" href="#examples">Examples</a>
+      <a class="side-page-link" href="examples.html">Examples ↗</a>
       <div class="side-label">REFERENCE</div>
       <a class="side-page-link" href="getting-started.html">Getting started ↗</a>
       <a class="side-page-link" href="api.html">API reference ↗</a>
@@ -127,27 +127,6 @@
           </article>
         </div>
         <div class="note"><strong>Load both:</strong> <code>python -m polite main.polite --addon native.polite --addon tools.py</code>. See the <a href="addons.html">complete addon guide</a> for contracts and security boundaries.</div>
-      </section>
-
-      <section class="section" id="examples">
-        <div class="section-heading"><div><div class="eyebrow">FROM THE REPOSITORY</div><h2>Examples</h2></div><span class="section-index">05</span></div>
-        <p class="muted">Choose a program to inspect its source. The viewer supports syntax colors and one-tap copy on desktop and mobile.</p>
-        <div class="examples-grid">
-          <button class="example-card example-pick active" type="button" data-example="hello_world"><span class="example-icon">01</span><div><h3>Hello World</h3><p>First output statements.</p><small>Getting started · AST</small></div></button>
-          <button class="example-card example-pick" type="button" data-example="math_tools"><span class="example-icon">02</span><div><h3>Math tools</h3><p>Built-in math helpers and constants.</p><small>Math · AST</small></div></button>
-          <button class="example-card example-pick" type="button" data-example="control_flow"><span class="example-icon">03</span><div><h3>Control flow</h3><p>Conditions, loops, switch and cases.</p><small>Control flow · AST</small></div></button>
-          <button class="example-card example-pick" type="button" data-example="greetings"><span class="example-icon">04</span><div><h3>Greetings</h3><p>Typed parameters and return values.</p><small>Functions · AST</small></div></button>
-          <button class="example-card example-pick" type="button" data-example="text_tools"><span class="example-icon">05</span><div><h3>Text tools</h3><p>String helpers and nested calls.</p><small>Built-ins · AST</small></div></button>
-          <button class="example-card example-pick" type="button" data-example="read_note"><span class="example-icon">06</span><div><h3>Read a note</h3><p>Sandboxed file access.</p><small>Filesystem · AST</small></div></button>\n          <button class="example-card example-pick" type="button" data-example="native_addon"><span class="example-icon">07</span><div><h3>Native addon</h3><p>Extend the runtime in PoliteScript.</p><small>Addons · Native</small></div></button>
-        </div>
-        <div class="code-viewer">
-          <div class="viewer-toolbar"><label for="example-select">Currently viewing</label><select id="example-select">
-            <option value="hello_world">hello_world.polite</option><option value="math_tools">math_tools.polite</option><option value="control_flow">control_flow.polite</option><option value="greetings">greetings.polite</option><option value="text_tools">text_tools.polite</option><option value="read_note">read_note.polite</option><option value="native_addon">native_addon.polite</option>
-          </select><button class="copy-button" id="example-copy" type="button">Copy code</button></div>
-          <pre class="source-code"><code id="example-code" aria-live="polite">Loading example…</code></pre>
-          <div class="viewer-foot"><span id="example-meta">.polite source</span><span>Read-only preview</span></div>
-        </div>
-        <div class="note">Previews are stored in <code>docs/examples/</code> and load locally from the website. Keep them synchronized with the corresponding repository examples when those files change.</div>
       </section>
 
       <footer><span>PoliteScript · v0.1.0-dev</span><a href="#home">Back to top ↑</a></footer>
