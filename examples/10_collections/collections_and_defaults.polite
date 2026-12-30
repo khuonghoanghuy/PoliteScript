@@ -1,0 +1,18 @@
+# Lists, objects, indexing, and optional function arguments
+
+PleaseLet scores = [10, 20, 30]
+PleaseAppend(scores, 40)
+PleaseSet scores[1] = 25
+
+PleaseLet player = {
+    "name": "Ada",
+    "score": scores[1]
+}
+
+PleaseCreateFunction Describe(ShouldString(name = "Player"), ShouldInt(score = 0)):
+    PleaseReturn name + " scored " + score
+PleaseEnd
+
+PleasePrint Describe()
+PleasePrint Describe(player["name"], player["score"])
+PleasePrint PleaseLength(scores)
