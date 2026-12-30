@@ -3,6 +3,9 @@
 ## v0.0.9-dev
 
 ### Added
+- Added an explicit Python addon loader with metadata and addon API version checks.
+- Added repeatable `python -m polite --addon PATH` options to load trusted addons before script execution.
+- Added addon registration rollback, duplicate addon-name checks, a reference addon, and loader regression tests.
 - Added triple-quoted multiline strings and explicit escape handling for newline, carriage return, tab, NUL, quotes, backslash, hexadecimal, and Unicode escapes.
 - Preserved unknown string escapes literally and added source-aware diagnostics for unterminated or malformed strings.
 - Added a shared built-in registration contract with callable/name validation, duplicate rejection, and atomic registry updates across API modules.
@@ -14,6 +17,7 @@
 
 ### Notes
 - Collection literals and indexing are implemented in the AST runtime. JSON parse results now support direct indexing and mutation before serialization.
+- Python addons are trusted host-side Python code and are not sandboxed. Addons must explicitly declare the supported addon API version.
 
 ## v0.0.8-dev
 

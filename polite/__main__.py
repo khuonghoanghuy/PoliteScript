@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import sys
 
+from .addons import AddonLoader
 from .interpreter import Permissions, RuntimeContext, run_ast
 
 
@@ -11,6 +12,13 @@ def main(argv=None) -> int:
     parser.add_argument("file", nargs="?", help="Path to a .polite script")
     parser.add_argument("--allow-fs", action="store_true", help="Allow sandboxed file I/O")
     parser.add_argument("--quiet", action="store_true", help="Suppress informational output")
+    parser.add_argument(
+        "--addon",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="Load a trusted Python addon before running the script (repeatable)",
+    )
     args = parser.parse_args(argv)
 
     if args.file:
@@ -28,6 +36,11 @@ def main(argv=None) -> int:
         permissions=Permissions(allow_fs=args.allow_fs, sandbox_root=root),
     )
     try:
+        addon_loader = AddonLoader(context)
+        for addon_path in args.addon:
+            loaded = addon_loader.load(addon_path)
+            if not args.quiet:
+                print(f"[ADDON] Loaded {loaded.name} v{loaded.version}", file=sys.stderr)
         output = run_ast(source, context, filename=str(target) if args.file else None)
     except Exception as exc:
         print(f"PoliteScript error: {exc}", file=sys.stderr)

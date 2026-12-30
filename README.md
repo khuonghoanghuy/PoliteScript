@@ -2,7 +2,7 @@
 
 A fun, experimental scripting language with its own syntax and semantics. Python powers the implementation; PoliteScript is its own language.
 
-**[Documentation website](https://khuonghoanghuy.github.io/PoliteScript/)** · **[Examples](examples/README.md)** · **[Changelog](CHANGELOG.md)**
+**[Documentation website](https://khuonghoanghuy.github.io/PoliteScript/)** · **[Examples](examples/README.md)** · **[Addon guide](docs/addons.md)** · **[Changelog](CHANGELOG.md)**
 
 ## Requirements
 
@@ -43,6 +43,24 @@ You can also use the CLI entry point:
 ```bash
 python polite_runner.py examples/03_control_flow/control_flow.polite
 ```
+
+### Load an addon
+
+PoliteScript can load explicitly selected Python addons before executing a script:
+
+```bash
+python -m polite path/to/program.polite --addon examples/addons/hello_addon.py
+```
+
+The option can be repeated to load multiple addons:
+
+```bash
+python -m polite path/to/program.polite \
+  --addon addons/text_tools.py \
+  --addon addons/math_tools.py
+```
+
+Addon files must implement the contract documented in [docs/addons.md](docs/addons.md). Python addons execute with the host process's permissions and are **not sandboxed**. Only load code you trust.
 
 For programs that still require legacy-only behavior, explicitly select the compatibility runtime:
 

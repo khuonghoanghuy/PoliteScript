@@ -45,6 +45,14 @@ This roadmap tracks implementation status. A task is complete only when implemen
 - [x] Review string escaping and multiline strings for compatibility: define single-line and triple-quoted forms, supported escapes, and source-aware diagnostics; cover them with lexer tests.
 - [x] Define and test a stable API registration contract: validate registry shape, names, callables, duplicate handling, and atomic registration across API modules.
 
+## Addons
+- [x] Define addon metadata and API-version compatibility requirements.
+- [x] Add an explicit Python addon loader with duplicate-name checks and registration rollback.
+- [x] Add repeatable CLI `--addon PATH` loading before script execution.
+- [x] Add a reference addon and addon-loader regression tests.
+- [ ] Define addon distribution, dependency, and discovery conventions.
+- [ ] Add addon namespace conventions and lifecycle hooks if real addons need them.
+
 ## Types, safety, and permissions
 - [ ] Test ShouldInt, ShouldString, ShouldFloat, and ShouldDynamic guards.
 - [x] Deprecate the unused BoundRule.target_scope form; AST supports numeric range bounds.

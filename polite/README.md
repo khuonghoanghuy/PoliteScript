@@ -1,6 +1,6 @@
-# PoliteScript frontend and AST interpreter
+# PoliteScript frontend, AST interpreter, and addons
 
-The `polite` package exposes the PoliteScript lexer, parser, AST node model, and AST tree-walking interpreter.
+The `polite` package exposes the PoliteScript lexer, parser, AST tree-walking interpreter, and explicit Python addon loader.
 
 ## Execute a script
 
@@ -16,6 +16,16 @@ PleasePrint Multiply(6, 7)
 """)
 print("\\n".join(output))
 ```
+
+## Load a Python addon
+
+```bash
+python -m polite path/to/program.polite --addon path/to/addon.py
+```
+
+The CLI accepts multiple `--addon PATH` options. Addons must declare `ADDON_NAME`, `ADDON_VERSION`, and `POLITESCRIPT_ADDON_API_VERSION = 1`, and expose a callable `register(api)` function. Use `api.registration.register_builtins` to validate and register addon functions.
+
+Python addons execute in the host process and are not sandboxed. Load only trusted code. See [the addon contract](../docs/addons.md) for the complete rules.
 
 ## Supported AST features
 
@@ -34,10 +44,9 @@ print("\\n".join(output))
 - `PleaseGetModule` and `PleaseRunModule`, with sandboxed paths, caching, circular-import detection, and cross-module private-function enforcement.
 - `PleaseComment`, `PleaseTrace`, `PleaseThrow`, and `PleaseSleepMs`.
 - Source spans on AST nodes, filename-aware lexer/parser diagnostics, and filename/line/column annotations on runtime errors.
-- `PleaseIf`, `PleaseIfElse`, `PleaseElse`, and `PleaseEnd` use the standardized conditional syntax.
 - Arithmetic, comparisons, logical `And` / `Or` / `Not`, and named builtin calls.
 - Boolean operators require `Yes` / `No` values. `Not` binds more tightly than `And`, and `And` more tightly than `Or`; parentheses can group expressions. `And` and `Or` short-circuit.
-- Existing APIs registered by `api.load_all_apis()`.
+- Built-in APIs registered by `api.load_all_apis()`.
 
 ## Control-flow details
 
