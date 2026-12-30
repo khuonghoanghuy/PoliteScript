@@ -1,4 +1,5 @@
 """Collection helpers for PoliteScript lists and objects."""
+from .registration import register_builtins
 
 
 def _list(value):
@@ -49,5 +50,3 @@ def register(api):
         "PleaseEntries": lambda value: [[key, item] for key, item in _object(value).items()],
     }, __name__)
 
-
-from .registration import register_builtins
