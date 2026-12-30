@@ -37,8 +37,8 @@ class CollectionLanguageTests(unittest.TestCase):
     def test_collection_helpers(self):
         source = (
             'PleaseLet values = [1, 2]\n'
-            'PleaseAppend(values, 3)\n'
-            'PleaseInsert(values, 1, 8)\n'
+            'PleaseLet appended = PleaseAppend(values, 3)\n'
+            'PleaseLet inserted = PleaseInsert(values, 1, 8)\n'
             'PleasePrint PleaseLength(values)\n'
             'PleasePrint PleasePop(values)\n'
             'PleasePrint PleaseRemoveAt(values, 1)\n'
