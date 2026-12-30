@@ -48,6 +48,7 @@ This roadmap tracks implementation status. A task is complete only when implemen
 ## Addons
 - [x] Define addon metadata and API-version compatibility requirements.
 - [x] Add an explicit Python addon loader with duplicate-name checks and registration rollback.
+- [x] Add native PoliteScript `.polite` addons that share the main runtime context, with rollback on load failure.
 - [x] Add repeatable CLI `--addon PATH` loading before script execution.
 - [x] Add a reference addon and addon-loader regression tests.
 - [ ] Define addon distribution, dependency, and discovery conventions.
