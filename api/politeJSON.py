@@ -1,4 +1,5 @@
 """JSON parsing and serialization helpers for the AST runtime."""
+from .registration import register_builtins
 
 import json
 from typing import Any
@@ -12,6 +13,7 @@ def _reject_nonstandard_constant(value: str) -> None:
 
 def parse_json(text: str) -> Any:
     """Parse JSON text and include source-position details on failure."""
+
     if not isinstance(text, str):
         raise PolitenessJSONError(
             f"PleaseJSONParse expects a string, got {type(text).__name__}"
@@ -53,7 +55,7 @@ def stringify_json(value: Any) -> str:
 
 def register(api) -> None:
     """Register JSON helpers on an API-compatible runtime context."""
-    api.builtins.update({
+    register_builtins(api, {
         "PleaseJSONParse": parse_json,
         "PleaseJSONStringify": stringify_json,
-    })
+    }, __name__)

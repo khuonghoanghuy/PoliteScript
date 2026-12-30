@@ -93,24 +93,58 @@ class Lexer:
     def _string(self) -> None:
         quote = self._advance()
         line, col = self.line, self.column - 1
+        triple = self._peek() == quote and self._peek(1) == quote
+        if triple:
+            self._advance()
+            self._advance()
         chars = []
-        escapes = {"n": "\n", "r": "\r", "t": "\t", "\\": "\\", "'": "'", '"': '"'}
-        while self._peek() and self._peek() != quote:
-            ch = self._advance()
-            if ch == "\n":
-                raise LexerError("Unterminated string literal", line, col, self.filename)
-            if ch == "\\":
-                escaped = self._advance()
-                if not escaped:
-                    raise LexerError("Unterminated escape sequence", self.line, self.column, self.filename)
-                chars.append(escapes.get(escaped, escaped))
-            else:
-                chars.append(ch)
-        if self._peek() != quote:
-            raise LexerError("Unterminated string literal", line, col)
-        self._advance()
-        self._emit("STRING", "".join(chars), line, col)
+        simple = {"n": "\n", "r": "\r", "t": "\t", "0": "\0",
+                  "\\": "\\", "'": "'", '"': '"'}
 
+        while self._peek():
+            if triple:
+                if self._peek() == quote and self._peek(1) == quote and self._peek(2) == quote:
+                    self._advance()
+                    self._advance()
+                    self._advance()
+                    self._emit("STRING", "".join(chars), line, col)
+                    return
+            elif self._peek() == quote:
+                self._advance()
+                self._emit("STRING", "".join(chars), line, col)
+                return
+
+            ch = self._advance()
+            if ch == "\n" and not triple:
+                raise LexerError("Unterminated string literal", line, col, self.filename)
+            if ch != "\\":
+                chars.append(ch)
+                continue
+
+            esc_line, esc_col = self.line, self.column - 1
+            escaped = self._advance()
+            if not escaped:
+                raise LexerError("Unterminated escape sequence", esc_line, esc_col, self.filename)
+            if escaped in simple:
+                chars.append(simple[escaped])
+                continue
+            widths = {"x": 2, "u": 4, "U": 8}
+            if escaped in widths:
+                width = widths[escaped]
+                digits = "".join(self._advance() for _ in range(width))
+                if len(digits) != width or any(c not in "0123456789abcdefABCDEF" for c in digits):
+                    raise LexerError(f"Invalid \\{escaped} escape; expected {width} hexadecimal digits",
+                                     esc_line, esc_col, self.filename)
+                try:
+                    chars.append(chr(int(digits, 16)))
+                except ValueError:
+                    raise LexerError("Invalid Unicode code point in string escape",
+                                     esc_line, esc_col, self.filename) from None
+                continue
+            # Unknown escapes remain literal instead of silently losing the slash.
+            chars.extend(("\\", escaped))
+
+        raise LexerError("Unterminated string literal", line, col, self.filename)
     def _number(self) -> None:
         line, col = self.line, self.column
         chars = []

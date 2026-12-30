@@ -42,8 +42,8 @@ This roadmap tracks implementation status. A task is complete only when implemen
 ## Language features
 - [x] Define collection/list syntax and operations: list/object literals, indexing, indexed assignment, and collection built-ins.
 - [x] Define function defaults and optional arguments for typed and dynamic parameters, with trailing optional parameters only.
-- [ ] Review string escaping and multiline strings for compatibility.
-- [ ] Define and test a stable API registration contract.
+- [x] Review string escaping and multiline strings for compatibility: define single-line and triple-quoted forms, supported escapes, and source-aware diagnostics; cover them with lexer tests.
+- [x] Define and test a stable API registration contract: validate registry shape, names, callables, duplicate handling, and atomic registration across API modules.
 
 ## Types, safety, and permissions
 - [ ] Test ShouldInt, ShouldString, ShouldFloat, and ShouldDynamic guards.

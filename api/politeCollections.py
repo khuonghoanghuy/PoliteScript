@@ -1,4 +1,5 @@
 """Collection helpers for PoliteScript lists and objects."""
+from .registration import register_builtins
 
 
 def _list(value):
@@ -35,7 +36,7 @@ def register(api):
         items = _list(value)
         return items.index(item) if item in items else -1
 
-    api.builtins.update({
+    register_builtins(api, {
         "PleaseLength": lambda value: len(_collection(value)),
         "PleaseAppend": append,
         "PleaseInsert": insert,
@@ -47,4 +48,5 @@ def register(api):
         "PleaseKeys": lambda value: list(_object(value).keys()),
         "PleaseValues": lambda value: list(_object(value).values()),
         "PleaseEntries": lambda value: [[key, item] for key, item in _object(value).items()],
-    })
+    }, __name__)
+

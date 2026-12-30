@@ -1,3 +1,5 @@
+from .registration import register_builtins
+
 import math
 import random
 
@@ -15,7 +17,7 @@ def _clamp(x, lo, hi):
 
 
 def register(api) -> None:
-    api.builtins.update({
+    register_builtins(api, {
         "Add": lambda a, b: a + b,
         "Sub": lambda a, b: a - b,
         "Mul": lambda a, b: a * b,
@@ -35,4 +37,4 @@ def register(api) -> None:
         "RandFloat": lambda: random.random(),
         "Pi": lambda: math.pi,
         "E": lambda: math.e,
-    })
+    }, __name__)
