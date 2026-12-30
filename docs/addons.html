@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131a">
+  <meta name="description" content="Load native PoliteScript and Python addons.">
+  <title>Addons · PoliteScript</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">P</span><span>PoliteScript</span></a>
+  <nav class="topnav" aria-label="Main navigation">
+    <a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="api.html">API reference</a><a href="index.html#examples">Examples</a><a href="changelog.html">Changelog</a><a class="github-link" href="https://github.com/khuonghoanghuy/PoliteScript" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </nav>
+  <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">☼</button>
+</header>
+<div class="layout page-layout"><main>
+<section class="hero page-hero"><div class="eyebrow">EXTENSION SYSTEM · v0.1.0-dev</div><h1>Addons</h1><p class="hero-copy">Extend a PoliteScript program with native language files or trusted Python integrations. Both load before your main script.</p><div class="hero-actions"><a class="button primary" href="#load">Load an addon ↓</a><a class="button secondary" href="index.html">← Overview</a></div></section>
+<section class="section" id="load"><div class="section-heading"><div><div class="eyebrow">01 · CLI</div><h2>Load one or more addons</h2></div><span class="section-index">01</span></div>
+<article class="panel"><pre><code>python -m polite main.polite \
+  --addon addons/native_tools.polite \
+  --addon addons/python_tools.py</code></pre><p class="muted small">The order is respected. Native addons execute in the same runtime context as the main program. Addon paths are resolved from the current working directory.</p></article></section>
+<section class="section"><div class="section-heading"><div><div class="eyebrow">02 · NATIVE</div><h2>PoliteScript addon</h2></div><span class="tag green">Native</span></div><p class="muted">A native addon is an ordinary <code>.polite</code> source file. Its filename stem is its addon name. Define public functions and top-level values, then call them from the main script.</p><div class="wide-code"><pre><code><span class="keyword">PleaseCreateFunction</span> AddonGreet(ShouldString(name)):
+    <span class="keyword">PleaseReturn</span> <span class="string">"Hello, "</span> + name + <span class="string">"!"</span>
+<span class="keyword">PleaseEnd</span></code></pre></div><article class="panel"><h3>Main program</h3><pre><code>PleasePrint AddonGreet("PoliteScript")</code></pre></article><div class="note">Native addons execute through the PoliteScript interpreter and use its runtime permissions and execution limits. If loading fails, runtime-context changes and output are rolled back.</div></section>
+<section class="section"><div class="section-heading"><div><div class="eyebrow">03 · PYTHON</div><h2>Python addon</h2></div><span class="tag">Host integration</span></div><p class="muted">Python addons register additional callable built-ins through <code>register(api)</code>. Each module must define its name, version, and addon API version.</p><div class="wide-code"><pre><code>from api.registration import register_builtins
+
+ADDON_NAME = "HelloAddon"
+ADDON_VERSION = "0.1.0"
+POLITESCRIPT_ADDON_API_VERSION = 1
+
+def greet(name="World"):
+    return f"Hello, {name}!"
+
+def register(api):
+    register_builtins(api, {"AddonGreet": greet}, __name__)</code></pre></div><div class="note"><strong>Security:</strong> Python addons execute with the permissions of the host process and are not sandboxed. Only load Python addons you trust. The <code>--allow-fs</code> option does not restrict Python addon code.</div></section>
+<section class="section"><div class="section-heading"><div><div class="eyebrow">04 · RULES</div><h2>Shared loading behavior</h2></div><span class="section-index">04</span></div><div class="two-column"><article class="panel"><h3>Names and paths</h3><ul><li>Addon names must be unique across both formats.</li><li>Loading the same resolved path twice does not execute it again.</li><li>Unsupported file extensions are rejected.</li></ul></article><article class="panel"><h3>Failure handling</h3><ul><li>Python registration rolls back built-in registry changes on failure.</li><li>Native loading rolls back runtime state and output on failure.</li><li>Python addon API version must match the host contract.</li></ul></article></div><p class="muted small">The complete contract and Python API are documented in <a href="https://github.com/khuonghoanghuy/PoliteScript/blob/main/docs/addons.md">docs/addons.md on GitHub ↗</a>.</p></section>
+<footer><span>PoliteScript · Addons · v0.1.0-dev</span><a href="index.html">Back to overview ↑</a></footer>
+</main></div></body></html>
