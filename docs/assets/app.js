@@ -25,7 +25,7 @@
     empty.hidden = visible !== 0;
   });
 
-  document.querySelectorAll(".copy-button").forEach(button => {
+  document.querySelectorAll(".hero-code .copy-button").forEach(button => {
     button.addEventListener("click", async () => {
       const code = button.closest(".hero-code")?.querySelector("pre")?.innerText || "";
       try {
@@ -39,8 +39,7 @@
     });
   });
 
-
-  const exampleSelect = document.getElementById("example-select");
+  
   const exampleCode = document.getElementById("example-code");
   const exampleMeta = document.getElementById("example-meta");
   const exampleCopy = document.getElementById("example-copy");
@@ -51,9 +50,11 @@
     control_flow: "control_flow.polite",
     greetings: "greetings.polite",
     text_tools: "text_tools.polite",
-    read_note: "read_note.polite",\n    native_addon: "native_addon.polite"
+    read_note: "read_note.polite",
+    native_addon: "native_addon.polite"
   };
   let currentExampleSource = "";
+  let exampleRequest = 0;
 
   const escapeHtml = value => value.replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -66,7 +67,7 @@
       "PleaseCreateFunction", "PleaseReturn", "PleasePrivate", "PleaseBreak",
       "PleaseContinue", "And", "Or", "Not", "then"
     ]);
-    const types = new Set(["ShouldInt", "ShouldFloat", "ShouldString", "ShouldDynamic", "ShoulDDynamic"]);
+    const types = new Set(["ShouldInt", "ShouldFloat", "ShouldString", "ShouldDynamic"]);
     const builtins = new Set([
       "Add", "Sub", "Mul", "Div", "Mod", "Pow", "Abs", "Floor", "Ceil",
       "Round", "Sign", "Min", "Max", "Clamp", "Lerp", "RandInt", "RandFloat",
@@ -92,23 +93,30 @@
   async function showExample(name) {
     const filename = exampleFiles[name];
     if (!filename || !exampleCode) return;
+    const request = ++exampleRequest;
+    currentExampleSource = "";
     exampleCode.textContent = "Loading " + filename + "…";
-    exampleMeta.textContent = filename;
-    exampleCards.forEach(card => card.classList.toggle("active", card.dataset.example === name));
-    if (exampleSelect && exampleSelect.value !== name) exampleSelect.value = name;
+    if (exampleMeta) exampleMeta.textContent = filename;
+    exampleCards.forEach(card => {
+      const selected = card.dataset.example === name;
+      card.classList.toggle("active", selected);
+      card.setAttribute("aria-pressed", String(selected));
+    });
     try {
       const response = await fetch("examples/" + filename);
       if (!response.ok) throw new Error("HTTP " + response.status);
-      currentExampleSource = await response.text();
-      exampleCode.innerHTML = highlightPolite(currentExampleSource);
+      const source = await response.text();
+      if (request !== exampleRequest) return;
+      currentExampleSource = source;
+      exampleCode.innerHTML = highlightPolite(source);
     } catch (error) {
+      if (request !== exampleRequest) return;
       currentExampleSource = "";
       exampleCode.textContent = "Could not load this example. Please refresh the page.";
-      exampleMeta.textContent = "Preview unavailable";
+      if (exampleMeta) exampleMeta.textContent = "Preview unavailable";
     }
   }
 
-  exampleSelect?.addEventListener("change", () => showExample(exampleSelect.value));
   exampleCards.forEach(card => card.addEventListener("click", () => showExample(card.dataset.example)));
   exampleCopy?.addEventListener("click", async () => {
     if (!currentExampleSource) return;
@@ -120,7 +128,8 @@
     }
     setTimeout(() => exampleCopy.textContent = "Copy code", 1400);
   });
-  if (exampleSelect) showExample(exampleSelect.value);
+  if (exampleCards.length) showExample(exampleCards[0].dataset.example);
+
 
   const links = [...document.querySelectorAll(".side-link")];
   const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
