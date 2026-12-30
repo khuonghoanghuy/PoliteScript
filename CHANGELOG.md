@@ -3,6 +3,9 @@
 ## v0.0.9-dev
 
 ### Added
+- Added triple-quoted multiline strings and explicit escape handling for newline, carriage return, tab, NUL, quotes, backslash, hexadecimal, and Unicode escapes.
+- Preserved unknown string escapes literally and added source-aware diagnostics for unterminated or malformed strings.
+- Added a shared built-in registration contract with callable/name validation, duplicate rejection, and atomic registry updates across API modules.
 - Added list literals (`[value, ...]`) and object literals (`{"key": value}`), including nested collections.
 - Added zero-based list/string indexing, object key lookup, and indexed list/object assignment with `PleaseSet`.
 - Added 11 collection built-ins for length, mutation, membership, and object inspection.
