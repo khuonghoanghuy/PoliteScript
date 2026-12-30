@@ -43,6 +43,80 @@ class AddonLoaderTests(unittest.TestCase):
             self.assertEqual(loader.load(path), loaded)
             self.assertEqual(len(loader.loaded), 1)
 
+    def test_native_polite_addon_exposes_function_to_main_script(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.write_addon(
+                folder,
+                'PleaseCreateFunction AddonGreet(ShouldString(name)):\n'
+                '    PleaseReturn "Hello, " + name + "!"\n'
+                'PleaseEnd\n',
+                name="greetings.polite",
+            )
+            context = RuntimeContext()
+            loader = AddonLoader(context)
+            loaded = loader.load(path)
+            self.assertEqual(loaded.name, "greetings")
+            self.assertEqual(loaded.version, "native")
+            self.assertEqual(
+                run_ast('PleasePrint AddonGreet("PoliteScript")', context),
+                ["Hello, PoliteScript!"],
+            )
+            self.assertEqual(loader.load(path), loaded)
+            self.assertEqual(len(loader.loaded), 1)
+
+    def test_native_addon_failure_rolls_back_context(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.write_addon(
+                folder,
+                'PleaseCreateFunction TemporaryAddonFunction():\n'
+                '    PleaseReturn 1\n'
+                'PleaseEnd\n'
+                'PleaseThrow "addon failed"\n',
+                name="broken.polite",
+            )
+            context = RuntimeContext()
+            before_functions = dict(context.functions)
+            with self.assertRaisesRegex(AddonLoadError, "Native addon 'broken' failed"):
+                AddonLoader(context).load(path)
+            self.assertEqual(context.functions, before_functions)
+            self.assertNotIn("TemporaryAddonFunction", context.functions)
+
+    def test_duplicate_addon_name_is_rejected_across_formats(self):
+        with tempfile.TemporaryDirectory() as folder:
+            loader = AddonLoader(RuntimeContext())
+            native = self.write_addon(
+                folder,
+                'PleaseCreateFunction NativeOnly():\n    PleaseReturn 1\nPleaseEnd\n',
+                name="shared.polite",
+            )
+            python = self.write_addon(
+                folder,
+                self.addon_source("def register(api):\n    pass", name="shared"),
+                name="shared.py",
+            )
+            loader.load(native)
+            with self.assertRaisesRegex(AddonLoadError, "already loaded"):
+                loader.load(python)
+
+    def test_cli_loads_native_addon_before_running_script(self):
+        with tempfile.TemporaryDirectory() as folder:
+            addon = self.write_addon(
+                folder,
+                'PleaseCreateFunction AddonGreeting():\n'
+                '    PleaseReturn "addon ready"\n'
+                'PleaseEnd\n',
+                name="greeting.polite",
+            )
+            script = Path(folder) / "main.polite"
+            script.write_text("PleasePrint AddonGreeting()", encoding="utf-8")
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                status = main([str(script), "--addon", str(addon)])
+            self.assertEqual(status, 0)
+            self.assertEqual(stdout.getvalue().strip(), "addon ready")
+            self.assertIn("[ADDON] Loaded greeting vnative", stderr.getvalue())
+
     def test_reference_addon_uses_shared_registration_contract(self):
         repository_root = Path(__file__).resolve().parents[1]
         addon_path = repository_root / "examples" / "addons" / "hello_addon.py"

@@ -17,7 +17,7 @@ def main(argv=None) -> int:
         action="append",
         default=[],
         metavar="PATH",
-        help="Load a trusted Python addon before running the script (repeatable)",
+        help="Load a .polite or trusted Python .py addon before running the script (repeatable)",
     )
     args = parser.parse_args(argv)
 
