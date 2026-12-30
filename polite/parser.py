@@ -312,15 +312,19 @@ class Parser:
             left = ast.Literal(None)
         elif token.value == "[":
             elements = []
+            self._skip_newlines()
             if not self._check("]"):
                 while True:
                     elements.append(self._expression())
+                    self._skip_newlines()
                     if not self._match(","):
                         break
+                    self._skip_newlines()
             self._expect("]")
             left = ast.ListLiteral(tuple(elements))
         elif token.value == "{":
             entries = []
+            self._skip_newlines()
             if not self._check("}"):
                 while True:
                     if self.current.kind == "STRING":
@@ -330,9 +334,12 @@ class Parser:
                     else:
                         raise ParserError("Object keys must be strings or identifiers", self.current, self.filename)
                     self._expect(":")
-                    entries.append((key, self._expression()))
+                    value = self._expression()
+                    entries.append((key, value))
+                    self._skip_newlines()
                     if not self._match(","):
                         break
+                    self._skip_newlines()
             self._expect("}")
             left = ast.ObjectLiteral(tuple(entries))
         elif token.value == "Not":
